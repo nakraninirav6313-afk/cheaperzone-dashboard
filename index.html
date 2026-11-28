@@ -81,6 +81,8 @@ main{max-width:1150px;margin:-52px auto 40px;padding:0 16px}
 .ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
 .cc{border:1px solid #e3e5f0;border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer;background:#fff}
 .cc .n{font-weight:600}.cc .dn{color:#16a34a;font-weight:700}.cc .up{color:#dc2626;font-weight:700}.cc .nw{color:#3b2bc4;font-weight:700}.cc .rm{color:#888;text-decoration:line-through}
+.phbox{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.phbtn{text-align:center;font-size:13px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -284,11 +286,13 @@ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))$('sug
 
 /* ---------- editor ---------- */
 function pick(i){
-  const p=P[i];cur={i,name:p[0],price:p[1],carton:p[2],img:p[3],stock:p[4],kw:genKW(p).join('\n')};cur.kw=fitKW(cur);
+  const p=P[i];cur={i,name:p[0],price:p[1],carton:p[2],img:p[3],stock:p[4],kw:genKW(p).join('\n'),photo:myImg(p[0])};cur.kw=fitKW(cur);
   $('sugg').style.display='none';$('q').value=p[0];
   $('edit').innerHTML=`<h3>✏️ પોસ્ટ તૈયાર કરો</h3>
   ${p[4]?'':'<div class="tag out" style="margin-bottom:10px">⚠️ વેબસાઇટ પર આ પ્રોડક્ટ Out of stock છે</div>'}
-  <div class="prev"><img src="${IMG+p[3]}" data-h="${p[3]}" onerror="fixImg(this)" alt=""><div style="flex:1">
+  <div class="prev"><div class="phbox"><img id="e_img" src="${cur.photo||IMG+p[3]}" data-h="${p[3]}" onerror="fixImg(this)" alt="">
+   <label class="btn line phbtn">📷 ફોટો બદલો<input type="file" accept="image/*" onchange="newPhoto(this)" hidden></label>
+   <button class="btn line phbtn" id="e_reset" onclick="resetPhoto()" style="${cur.photo?'':'display:none'}">↺ વેબસાઇટનો ફોટો</button></div><div style="flex:1">
    <div class="f"><label>પ્રોડક્ટ નામ</label><input id="e_name" value="${esc(p[0])}"></div>
    <div class="row"><div class="f"><label>ભાવ (RS)</label><input id="e_price" value="${p[1]}"></div><div class="f"><label>કાર્ટન (Pc)</label><input id="e_ct" value="${p[2]}"></div></div>
    <div class="help">કેટેગરી: ${esc(p[5])}</div></div></div>
@@ -298,6 +302,18 @@ function pick(i){
   ['e_name','e_price','e_ct','e_kw'].forEach(id=>$(id).addEventListener('input',preview));
   preview();
 }
+/* ---------- પોતાનો ફોટો ---------- */
+function myImg(n){return (ls.get('myimg',{})[n.trim().toUpperCase()]||{}).d||''}
+function saveMyImg(n,d){const m=ls.get('myimg',{}),k=n.trim().toUpperCase();if(d)m[k]={d,t:Date.now()};else delete m[k];
+  let ks=Object.keys(m).sort((a,b)=>m[b].t-m[a].t);ks.slice(15).forEach(x=>delete m[x]);ks=ks.slice(0,15);
+  ls.set('myimg',m);while(d&&!myImg(n)&&ks.length>1){delete m[ks.pop()];ls.set('myimg',m)}}
+function newPhoto(inp){const file=inp.files[0];if(!file)return;const fr=new FileReader();
+  fr.onload=()=>{const im=new Image();im.onload=()=>{const M=1600,sc=Math.min(1,M/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
+    const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
+    cur.photo=cv.toDataURL('image/jpeg',0.88);saveMyImg(cur.name,cur.photo);$('e_img').src=cur.photo;$('e_reset').style.display='';preview();toast('✅ નવો ફોટો મુકાયો — હવે આ જ પોસ્ટ થશે')};im.src=fr.result};
+  fr.readAsDataURL(file);inp.value=''}
+function resetPhoto(){cur.photo='';saveMyImg(cur.name,'');const el=$('e_img');el.dataset.tried='';el.src=IMG+cur.img;$('e_reset').style.display='none';preview();toast('↺ વેબસાઇટનો ફોટો પાછો મુકાયો')}
+function photoBlob(d){const b=atob(d.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:'image/jpeg'})}
 function readCur(){return {...cur,name:$('e_name').value.trim(),price:$('e_price').value.trim(),carton:$('e_ct').value.trim(),kw:$('e_kw').value}}
 function caption(c){
   let kw=c.kw.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -308,7 +324,7 @@ function fitKW(c){let kw=c.kw.split('\n');while(kw.length>5&&plainLen(caption({.
 const plainLen=h=>h.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').length;
 function preview(){
   const c=readCur();const cap=caption(c);const n=plainLen(cap);
-  $('tgp').innerHTML=`<div class="bub"><img src="${sizeCache[c.img]||IMG+c.img}" data-h="${c.img}" onerror="fixImg(this)" alt=""><div class="t">${cap.replace(/(https:\/\/[^\s<]+)/g,'<a>$1</a>')}</div></div>`;
+  $('tgp').innerHTML=`<div class="bub"><img src="${c.photo||sizeCache[c.img]||IMG+c.img}" data-h="${c.img}" onerror="fixImg(this)" alt=""><div class="t">${cap.replace(/(https:\/\/[^\s<]+)/g,'<a>$1</a>')}</div></div>`;
   const el=$('cnt');el.textContent=`કૅપ્શન: ${n} / 1024 અક્ષર`+(n>1024?' — વધારે છે, થોડા કીવર્ડ ઓછા કરો':'');el.className='cnt'+(n>1024?' bad':'');
   const b=$('postbtn');if(b)b.disabled=n>1024;
 }
@@ -322,6 +338,9 @@ async function tg(method,body){
 async function sendPost(c){
   const cap=caption(c);if(plainLen(cap)>1024)throw new Error('કૅપ્શન 1024 અક્ષરથી લાંબું છે');
   const chat=ls.get('chan','@Cheaperzonee');
+  if(c.photo){const t=ls.get('tok','');if(!t)throw new Error('પહેલાં ⚙️ સેટિંગમાં Bot Token નાખો');
+    const fd=new FormData();fd.append('chat_id',chat);fd.append('caption',cap);fd.append('parse_mode','HTML');fd.append('photo',photoBlob(c.photo),'photo.jpg');
+    const r=await fetch(`https://api.telegram.org/bot${t}/sendPhoto`,{method:'POST',body:fd});const j=await r.json();if(!j.ok)throw new Error(j.description||'Telegram error');return j.result}
   const src=await bestUrl(c.img);if(!src)throw new Error('આ પ્રોડક્ટનો ફોટો વેબસાઇટ પર મળ્યો નહીં');
   try{return await tg('sendPhoto',{chat_id:chat,photo:hdOf(src),caption:cap,parse_mode:'HTML'})}
   catch(e){ if(/photo|image|file|url|content|Bad Request: wrong/i.test(e.message)) return await tg('sendPhoto',{chat_id:chat,photo:src,caption:cap,parse_mode:'HTML'}); throw e}
