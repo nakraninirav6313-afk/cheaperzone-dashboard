@@ -205,16 +205,19 @@ function genKW(p){
 async function fixImg(el){if(el.dataset.tried)return;el.dataset.tried=1;const u=await bestUrl(el.dataset.h);if(u)el.src=u}
 /* ---------- search ---------- */
 let IDX=[];
-async function loadData(){
-  try{const r=await fetch('products.json?v='+Date.now(),{cache:'no-store'});const j=await r.json();P=j.products||j;ls.set('cache',P);if(j.updated)$('upd').textContent=j.updated}
-  catch(e){P=ls.get('cache',[]);if(!P.length&&window.CZ_FALLBACK)P=window.CZ_FALLBACK;}
+async function loadData(force){
+  const c=ls.get('cache',[]);
+  if(!force&&c.length){P=c;$('upd').textContent=ls.get('upd','—')}
+  else{
+  try{const r=await fetch('products.json?v='+Date.now(),{cache:'no-store'});const j=await r.json();P=j.products||j;ls.set('cache',P);if(j.updated){ls.set('upd',j.updated);$('upd').textContent=j.updated}}
+  catch(e){P=c;if(!P.length&&window.CZ_FALLBACK)P=window.CZ_FALLBACK;if(force)toast('❌ ઇન્ટરનેટ ચેક કરો, ફરી રિફ્રેશ કરો')}}
   IDX=P.map((p,i)=>({i,s:(p[0]+' '+p[5]).toLowerCase()}));$('tot').textContent=P.length.toLocaleString('en-IN');
   const q=$('q').value;if(q){hits=search(q);renderSugg()}
 }
 async function refreshData(){
   const b=$('rfbtn'),before=P.length;b.classList.add('spin');b.textContent='⏳ લોડ થાય છે…';
   try{if('caches' in window){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}
-  await loadData();
+  await loadData(true);
   b.classList.remove('spin');b.textContent='🔄 રિફ્રેશ';
   const n=P.length-before;
   toast(n>0?`✅ ${n} નવી પ્રોડક્ટ આવી ગઈ`:'✅ રિફ્રેશ થઈ ગયું — બધો ડેટા લેટેસ્ટ છે');
