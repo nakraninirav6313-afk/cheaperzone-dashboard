@@ -16,6 +16,7 @@ header{background:linear-gradient(120deg,#2a1fb8,#5b2fd6 60%,#ff7a1a);color:#fff
 .sp{flex:1}
 .btn{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
 .btn.ghost{background:rgba(255,255,255,.18);color:#fff}
+#rfbtn.spin{opacity:.6;pointer-events:none}
 .btn.pri{background:var(--pri);color:#fff}
 .btn.org{background:var(--pri2);color:#fff}
 .btn.line{background:#fff;color:var(--ink);border:1px solid var(--line)}
@@ -78,6 +79,7 @@ main{max-width:1150px;margin:-52px auto 40px;padding:0 16px}
   <div class="logo">CHEAPERZONE <small>Telegram પોસ્ટ ડેશબોર્ડ · @Cheaperzonee</small></div>
   <div class="sp"></div>
   <span id="botst" style="font-size:13px;font-weight:600;opacity:.9"></span>
+  <button class="btn ghost" id="rfbtn" onclick="refreshData()">🔄 રિફ્રેશ</button>
   <button class="btn ghost" onclick="openSet()">⚙️ સેટિંગ</button>
 </div></header>
 
@@ -86,7 +88,7 @@ main{max-width:1150px;margin:-52px auto 40px;padding:0 16px}
     <span class="ic">🔍</span>
     <input id="q" placeholder="કોઈ પણ પ્રોડક્ટ શોધો… (દા.ત. scissor, fan mop, car, nail)" autocomplete="off" autofocus>
     <div id="sugg"></div>
-    <div class="meta">કુલ <b id="tot"></b> પ્રોડક્ટ · ડેટા અપડેટ: <b id="upd">12-11-2026</b> (દર રાત્રે 12 વાગે નવી પ્રોડક્ટ ઉમેરાય છે) · ↑↓ થી પસંદ કરો, Enter દબાવો</div>
+    <div class="meta">કુલ <b id="tot"></b> પ્રોડક્ટ · ડેટા અપડેટ: <b id="upd">—</b> · ↑↓ થી પસંદ કરો, Enter દબાવો</div>
   </div>
 
   <div class="grid">
@@ -208,6 +210,14 @@ async function loadData(){
   catch(e){P=ls.get('cache',[]);if(!P.length&&window.CZ_FALLBACK)P=window.CZ_FALLBACK;}
   IDX=P.map((p,i)=>({i,s:(p[0]+' '+p[5]).toLowerCase()}));$('tot').textContent=P.length.toLocaleString('en-IN');
   const q=$('q').value;if(q){hits=search(q);renderSugg()}
+}
+async function refreshData(){
+  const b=$('rfbtn'),before=P.length;b.classList.add('spin');b.textContent='⏳ લોડ થાય છે…';
+  try{if('caches' in window){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}
+  await loadData();
+  b.classList.remove('spin');b.textContent='🔄 રિફ્રેશ';
+  const n=P.length-before;
+  toast(n>0?`✅ ${n} નવી પ્રોડક્ટ આવી ગઈ`:'✅ રિફ્રેશ થઈ ગયું — બધો ડેટા લેટેસ્ટ છે');
 }
 let cur=null,act=-1,hits=[];
 function search(q){
