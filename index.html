@@ -72,6 +72,15 @@ main{max-width:1150px;margin:-52px auto 40px;padding:0 16px}
 .help ol{padding-left:18px;margin:8px 0}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#14162b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;display:none;z-index:60}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.prev{flex-direction:column}.prev img{width:100%;height:auto}}
+.btn.rf{position:relative;background:#fff;color:#3b2bc4;border:3px solid #ff9a1f;box-shadow:0 0 0 3px rgba(255,154,31,.25)}
+.btn.rf .nb{position:absolute;top:-12px;right:10px;background:#ff9a1f;color:#fff;font-size:11px;padding:2px 8px;border-radius:8px}
+.btn.rf:disabled{opacity:.6}
+#chg{margin-top:12px}
+.cbar{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;background:#ecfdf3;border:2px solid #3cc47c;border-radius:12px;padding:12px 16px;font-size:14px}
+.cbar b.ok{font-size:16px}.cbar .add{color:#3b2bc4;font-weight:700}.cbar .sp{flex:1}.cbar a{color:#3b2bc4;font-weight:700;cursor:pointer}
+.ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
+.cc{border:1px solid #e3e5f0;border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer;background:#fff}
+.cc .n{font-weight:600}.cc .dn{color:#16a34a;font-weight:700}.cc .up{color:#dc2626;font-weight:700}.cc .nw{color:#3b2bc4;font-weight:700}.cc .rm{color:#888;text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -79,7 +88,7 @@ main{max-width:1150px;margin:-52px auto 40px;padding:0 16px}
   <div class="logo">CHEAPERZONE <small>Telegram પોસ્ટ ડેશબોર્ડ · @Cheaperzonee</small></div>
   <div class="sp"></div>
   <span id="botst" style="font-size:13px;font-weight:600;opacity:.9"></span>
-  <button class="btn ghost" id="rfbtn" onclick="refreshData()">🔄 રિફ્રેશ</button>
+  <button class="btn rf" id="rfbtn" onclick="refreshData()"><span class="nb">નવું</span>🔄 રિફ્રેશ — પ્રોડક્ટ અપડેટ કરો</button>
   <button class="btn ghost" onclick="openSet()">⚙️ સેટિંગ</button>
 </div></header>
 
@@ -88,7 +97,8 @@ main{max-width:1150px;margin:-52px auto 40px;padding:0 16px}
     <span class="ic">🔍</span>
     <input id="q" placeholder="કોઈ પણ પ્રોડક્ટ શોધો… (દા.ત. scissor, fan mop, car, nail)" autocomplete="off" autofocus>
     <div id="sugg"></div>
-    <div class="meta">કુલ <b id="tot"></b> પ્રોડક્ટ · ડેટા અપડેટ: <b id="upd">—</b> · ↑↓ થી પસંદ કરો, Enter દબાવો</div>
+    <div class="meta">કુલ <b id="tot"></b> પ્રોડક્ટ · છેલ્લું અપડેટ: <b id="upd">—</b> (રિફ્રેશ બટન દબાવ્યું ત્યારે) · ↑↓ થી પસંદ કરો, Enter દબાવો</div>
+    <div id="chg"></div>
   </div>
 
   <div class="grid">
@@ -206,21 +216,47 @@ async function fixImg(el){if(el.dataset.tried)return;el.dataset.tried=1;const u=
 /* ---------- search ---------- */
 let IDX=[];
 async function loadData(force){
-  const c=ls.get('cache',[]);
-  if(!force&&c.length){P=c;$('upd').textContent=ls.get('upd','—')}
-  else{
-  try{const r=await fetch('products.json?v='+Date.now(),{cache:'no-store'});const j=await r.json();P=j.products||j;ls.set('cache',P);if(j.updated){ls.set('upd',j.updated);$('upd').textContent=j.updated}}
-  catch(e){P=c;if(!P.length&&window.CZ_FALLBACK)P=window.CZ_FALLBACK;if(force)toast('❌ ઇન્ટરનેટ ચેક કરો, ફરી રિફ્રેશ કરો')}}
+  const c=ls.get('cache',[]);let ok=true;
+  if(!force&&c.length){P=c}
+  else try{const r=await fetch('products.json?v='+Date.now(),{cache:'no-store'});const j=await r.json();P=j.products||j;ls.set('cache',P);ls.set('upd',stamp())}
+  catch(e){ok=false;P=c;if(!P.length&&window.CZ_FALLBACK)P=window.CZ_FALLBACK;}
+  $('upd').textContent=nice(ls.get('upd',''));
   IDX=P.map((p,i)=>({i,s:(p[0]+' '+p[5]).toLowerCase()}));$('tot').textContent=P.length.toLocaleString('en-IN');
   const q=$('q').value;if(q){hits=search(q);renderSugg()}
+  return ok;
+}
+function stamp(){return new Date().toISOString()}
+function nice(t){if(!t)return '—';const d=new Date(t);if(isNaN(d))return t;const tm=d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true}).toUpperCase();const td=new Date();const y=new Date(Date.now()-864e5);
+  if(d.toDateString()===td.toDateString())return 'આજે '+tm;if(d.toDateString()===y.toDateString())return 'ગઈકાલે '+tm;return d.toLocaleDateString('en-GB').replace(/\//g,'-')+' '+tm}
+function diff(oldL,newL){const om=new Map(oldL.map(p=>[p[0].trim().toUpperCase(),p])),nm=new Map(newL.map(p=>[p[0].trim().toUpperCase(),p]));
+  const add=[],pr=[],rm=[];
+  for(const [k,p] of nm){const o=om.get(k);if(!o)add.push(p);else if(Number(o[1])!==Number(p[1]))pr.push([p,o[1]])}
+  for(const [k,p] of om)if(!nm.has(k))rm.push(p);
+  return {add,pr,rm,at:stamp()};
+}
+let chgAll=false;
+function renderChg(){const d=ls.get('chg',null),el=$('chg');if(!d){el.innerHTML='';return}
+  const none=!d.add.length&&!d.pr.length&&!d.rm.length;
+  let h=`<div class="cbar"><b class="ok">✅ અપડેટ થઈ ગયું!</b>`;
+  if(none)h+=`<span>કોઈ નવો ફેરફાર નથી — બધું લેટેસ્ટ છે</span>`;
+  else{if(d.add.length)h+=`<span class="add">+ ${d.add.length} નવી પ્રોડક્ટ ઉમેરાઈ</span>`;if(d.pr.length)h+=`<span>💰 <b>${d.pr.length}</b> ના ભાવ બદલાયા</span>`;if(d.rm.length)h+=`<span>🗑️ ${d.rm.length} પ્રોડક્ટ કાઢી નાખી</span>`}
+  h+=`<span class="sp"></span>`;
+  const cards=[...d.pr.map(([p,o])=>{const df=Number(p[1])-Number(o);return `<div class="cc" data-n="${esc(p[0])}"><div class="n">${esc(p[0])}</div>₹${o} → <b>₹${p[1]}</b> <span class="${df<0?'dn':'up'}">${df<0?'▼':'▲'} ₹${Math.abs(df)}</span></div>`}),
+    ...d.add.map(p=>`<div class="cc" data-n="${esc(p[0])}"><div class="n"><span class="nw">નવી</span> · ${esc(p[0])}</div><b>₹${p[1]}</b> · ${p[2]||''} Pc</div>`),
+    ...d.rm.map(p=>`<div class="cc"><div class="n rm">${esc(p[0])}</div>કાઢી નાખી</div>`)];
+  if(cards.length>4)h+=`<a onclick="chgAll=!chgAll;renderChg()">${chgAll?'ઓછું બતાવો ‹':'બધું જુઓ ›'}</a>`;
+  h+=`<a onclick="ls.set('chg',null);renderChg()" style="color:#888">✕</a></div>`;
+  if(cards.length)h+=`<div class="ccards">${(chgAll?cards:cards.slice(0,4)).join('')}</div>`;
+  el.innerHTML=h;
+  el.querySelectorAll('.cc[data-n]').forEach(c=>c.onclick=()=>{const n=c.dataset.n.toUpperCase();const i=P.findIndex(p=>p[0].trim().toUpperCase()===n);if(i>=0){pick(i);window.scrollTo({top:$('edit').offsetTop-20,behavior:'smooth'})}});
 }
 async function refreshData(){
-  const b=$('rfbtn'),before=P.length;b.classList.add('spin');b.textContent='⏳ લોડ થાય છે…';
-  try{if('caches' in window){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}
-  await loadData(true);
-  b.classList.remove('spin');b.textContent='🔄 રિફ્રેશ';
-  const n=P.length-before;
-  toast(n>0?`✅ ${n} નવી પ્રોડક્ટ આવી ગઈ`:'✅ રિફ્રેશ થઈ ગયું — બધો ડેટા લેટેસ્ટ છે');
+  const b=$('rfbtn'),old=P.slice(),t=b.innerHTML;b.disabled=true;b.innerHTML='⏳ અપડેટ થાય છે…';
+  const ok=await loadData(true);
+  b.disabled=false;b.innerHTML=t;
+  if(!ok){toast('❌ ઇન્ટરનેટ ચેક કરો, ફરી રિફ્રેશ કરો');return}
+  const d=diff(old,P);ls.set('chg',d);chgAll=false;renderChg();
+  toast('✅ અપડેટ થઈ ગયું');
 }
 let cur=null,act=-1,hits=[];
 function search(q){
@@ -357,7 +393,7 @@ async function saveSet(check){
   catch(e){$('setmsg').innerHTML='<span class="err">❌ '+esc(e.message)+'</span>'}
 }
 function botStatus(){$('botst').textContent=ls.get('tok','')?'🟢 Bot જોડાયેલો':'🔴 Bot જોડવાનો બાકી'}
-botStatus();renderLog();renderQ();loadData();
+botStatus();renderLog();renderQ();loadData().then(renderChg);
 if(!ls.get('tok',''))setTimeout(openSet,400);
 </script>
 </body>
