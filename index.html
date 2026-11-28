@@ -318,7 +318,7 @@ function readCur(){return {...cur,name:$('e_name').value.trim(),price:$('e_price
 function caption(c){
   let kw=c.kw.split('\n').map(s=>s.trim()).filter(Boolean);
   const ph=ls.get('phone','7863087857');
-  return `<b><u>${esc(c.name)}</u></b>\n\n${kw.map(esc).join('\n')}\n\n<b><u>PRICE : ${esc(c.price)} RS l ${esc(c.carton)} Pc Best Price</u></b> 🔥\n\n<b>𝗤𝗨𝗔𝗡𝗧𝗜𝗧𝗬 𝗕𝗘𝗦𝗧 𝗥𝗔𝗧𝗘</b> - ${esc(ph)}\n\n${LINKS.join('\n')}`;
+  return `<b><u>${esc(c.name)}</u></b>\n\n${kw.map(esc).join(' | ')}\n\n<b><u>PRICE : ${esc(c.price)} RS l ${esc(c.carton)} Pc Best Price</u></b> 🔥\n\n<b>𝗤𝗨𝗔𝗡𝗧𝗜𝗧𝗬 𝗕𝗘𝗦𝗧 𝗥𝗔𝗧𝗘</b> - ${esc(ph)}\n\n${LINKS.join('\n')}`;
 }
 function fitKW(c){let kw=c.kw.split('\n');while(kw.length>5&&plainLen(caption({...c,kw:kw.join('\n')}))>1024)kw.pop();return kw.join('\n')}
 const plainLen=h=>h.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').length;
@@ -362,7 +362,7 @@ async function wa(path,method,body){const t=ls.get('watok','');if(!t)throw new E
   if(!r.ok)throw new Error('WhatsApp: '+(j.error&&(j.error.message||j.error.details)||j.message||('HTTP '+r.status)));return j}
 function waCaption(c){
   const kw=c.kw.split('\n').map(s=>s.trim()).filter(Boolean);const ph=ls.get('phone','7863087857');
-  return `*${c.name}*\n\n${kw.join('\n')}\n\n*PRICE : ${c.price} RS l ${c.carton} Pc Best Price* 🔥\n\n*QUANTITY BEST RATE* - ${ph}\n\n${LINKS.join('\n')}`}
+  return `*${c.name}*\n\n${kw.join(' | ')}\n\n*PRICE : ${c.price} RS l ${c.carton} Pc Best Price* 🔥\n\n*QUANTITY BEST RATE* - ${ph}\n\n${LINKS.join('\n')}`}
 async function loadWA(){
   ls.set('watok',$('watok').value.trim());const box=$('walist');box.textContent='લાવી રહ્યા છીએ…';
   try{const items=[];
