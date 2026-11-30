@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cheaperzone પ્રોડક્ટ શોધ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fast counter tool for staff, plain words, no fuss
+   IDEA: a godown price-tag rack - every result is a tag with photo, price, stock
+   PICTURE: the search box + result tags are the picture
+   COLOUR and TYPE: deep teal ground band, white tags, orange price accent; Anek Gujarati
+   LAYOUT: one column search on top, tag grid below, stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f2,#0d1716);--band:light-dark(#0f4c47,#0a2a27);--card:light-dark(#fff,#16211f);--ink:light-dark(#10201e,#e7efed);--mut:light-dark(#5b6d6a,#93a6a2);--line:light-dark(#d5e0de,#26332f);--acc:#ff6a1a;--ok:light-dark(#0d7a4a,#4fd39a);--no:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Anek Gujarati",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:22px max(4vw,16px) 70px}
+h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05;font-weight:800}
+.sub{opacity:.8;font-size:14px;margin-top:4px}
+main{max-width:1240px;margin:-52px auto 40px;padding:0 max(4vw,16px)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 30px #0002}
+.drop{position:relative}
+textarea{width:100%;min-height:96px;resize:vertical;border:2px dashed var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:17px;background:transparent;color:inherit}
+textarea:focus{outline:none;border-color:var(--acc)}
+.drop.over textarea{border-color:var(--acc);background:#ff6a1a14}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:10px;min-height:44px;padding:0 18px;cursor:pointer;background:var(--acc);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,.btn:focus-visible{outline:3px solid #ffb27f;outline-offset:2px}
+.hint{color:var(--mut);font-size:14px}
+.warn{background:#fff3cd;color:#5c4400;border:1px solid #f0c36d;border-radius:12px;padding:12px 14px;margin-bottom:12px;position:relative}
+details{margin-top:12px;font-size:14px;color:var(--mut)}
+summary{cursor:pointer;min-height:32px}
+#status{margin:14px 2px;color:var(--mut);font-size:14px;min-height:20px}
+.grp{margin-top:22px}
+.gh{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.gh h2{margin:0;font-size:20px}
+.gh img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:2px solid var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tag{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tag .ph{aspect-ratio:1/1;background:#fff;position:relative;display:block}
+.qcard{border:3px solid var(--acc)}
+a.nm{color:inherit;text-decoration:none}a.nm:hover{text-decoration:underline}
+.tag .ph img{width:100%;height:100%;object-fit:contain}
+.m{position:absolute;left:8px;top:8px;background:var(--band);color:#fff;font-size:12px;padding:2px 8px;border-radius:20px}
+.m.top{background:var(--acc)}
+.tb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nm{font-weight:600;line-height:1.25;font-size:15px}
+.pr{font-size:24px;font-weight:800;color:var(--acc);white-space:nowrap}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}
+.st div{border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.st b{display:block;font-size:16px}
+.yes b{color:var(--ok)}.zero b{color:var(--no)}
+.web{font-size:13px}.web.y{color:var(--ok)}.web.n{color:var(--no)}
+.act{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.act button,.act a{min-height:38px;padding:0 12px;font-size:14px;flex:1;justify-content:center}
+.none{padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--mut)}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pr{font-size:20px}.st{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cheaperzone પ્રોડક્ટ શોધ</h1>
+  <div class="sub" id="meta">પ્રોડક્ટ લિસ્ટ લોડ થાય છે…</div>
+</header>
+<main>
+  <div class="warn" id="warn" hidden>⚠️ આ ટૂલ Claude ની preview માં ખુલ્યું છે, એટલે ફોટો અને ફોટો-શોધ નહીં ચાલે. ફાઇલ <b>Download</b> કરો અને Chrome માં ખોલો.</div>
+  <div class="box">
+    <div class="drop" id="drop">
+      <textarea id="q" placeholder="પ્રોડક્ટનું નામ લખો / પેસ્ટ કરો (એક લાઇનમાં એક પ્રોડક્ટ)&#10;અથવા ફોટો અહીં Ctrl+V થી પેસ્ટ કરો કે ખેંચીને નાખો"></textarea>
+    </div>
+    <div class="row">
+      <button id="go">🔍 શોધો</button>
+      <label class="btn ghost" for="file">📷 ફોટો અપલોડ</label>
+      <input id="file" type="file" accept="image/*" multiple hidden>
+      <button class="ghost" id="clr">સાફ કરો</button>
+      <span class="hint">ઘણા નામ એકસાથે પેસ્ટ કરી શકો. ફોટા પણ એકસાથે ઘણા ચાલે.</span>
+    </div>
+    <details>
+      <summary>Katargam / Yogi Chowk સ્ટૉક ફાઇલ (Excel/CSV) ઉમેરો</summary>
+      <p>Admin માંથી સ્ટૉકની Excel/CSV કાઢીને અહીં નાખો. એમાં પ્રોડક્ટ નામ, Katargam અને Yogi Chowk ના કૉલમ હોવા જોઈએ. પછી દરેક રિઝલ્ટમાં બંને બ્રાન્ચનો સ્ટૉક દેખાશે.</p>
+      <input id="stockf" type="file" accept=".csv,.xlsx,.xls">
+      <div id="stockinfo"></div>
+    </details>
+  </div>
+  <div id="status"></div>
+  <div class="bar" id="bar" hidden><i></i></div>
+  <div id="out"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script type="module">
+{
+const LIVE = '../products.json';
+const [snap, E, EBIN] = await Promise.all([
+  fetch('catalog.json?t=' + Date.now()).then(r => r.json()),
+  fetch('emb.json?t=' + Date.now()).then(r => r.json()),
+  fetch('emb.bin?t=' + Date.now()).then(r => r.arrayBuffer())]);
+const W = [400, 200, 600, 900, 1200, 1500];
+const IMG = (h, i = 0) => `https://api.cheaperzoneretail.in/images/uploads/w-${W[i]}/${h}`;
+const SITE = 'https://cheaperzone.in/';
+const TF = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+const MODEL = 'Xenova/dinov2-small', CLIPM = 'Xenova/clip-vit-base-patch32';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let P = [], updated = '', STOCK = null, lastRun = null;
+let inFrame = false; try { inFrame = window.self !== window.top; } catch { inFrame = true; }
+if (inFrame) $('warn').hidden = false;
+
+/* ---------- text search (no AI, instant) ---------- */
+const STOP = new Set(['WITH','FOR','AND','THE','OF','IN','PCS','PC','NEW','A','AN','TO']);
+const tok = s => String(s).toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim().split(' ')
+  .filter(t => t && !STOP.has(t)).map(t => t.length > 3 && t.endsWith('S') && !t.endsWith('SS') ? t.slice(0, -1) : t);
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function tokScore(t, list) {
+  let best = 0;
+  for (const w of list) {
+    let s = 0;
+    if (w === t) s = 1;
+    else if (t.length >= 3 && w.length >= 3 && (w.startsWith(t) || t.startsWith(w))) s = .85;
+    else if (t.length >= 4 && w.includes(t)) s = .7;
+    else if (t.length >= 4) { const d = lev(t, w, t.length >= 7 ? 2 : 1); if (d === 1) s = .75; else if (d === 2) s = .6; }
+    if (s > best) { best = s; if (s === 1) break; }
+  }
+  return best;
+}
+function textSearch(q) {
+  const qt = tok(q); if (!qt.length) return [];
+  const qs = qt.join(' ');
+  const res = [];
+  for (const p of P) {
+    let sum = 0;
+    for (const t of qt) sum += Math.max(tokScore(t, p.t), tokScore(t, p.c) * .4);
+    let sc = sum / qt.length;
+    if (sc < .45) continue;
+    if (p.t.join(' ').includes(qs)) sc += .15;
+    sc -= Math.max(0, p.t.length - qt.length) * .01;
+    res.push([sc, p]);
+  }
+  return res.sort((a, b) => b[0] - a[0]).slice(0, 12)
+    .map(([s, p]) => ({p, label: s >= .95 ? 'એકદમ મેચ' : s >= .7 ? 'સિમિલર' : 'મળતું આવતું', top: s >= .95}));
+}
+
+/* ---------- photo search (2 AI models run inside this browser, no tokens) ---------- */
+const DD = 384, DC = 512, MU = E.mu;
+const EMB = new Map();
+const norm = v => { let s = 0; for (const x of v) s += x * x; const n = Math.sqrt(s) || 1; return Float32Array.from(v, x => x / n); };
+const fromI8 = i8 => ({d: norm(i8.subarray(0, DD)), c: norm(i8.subarray(DD, DD + DC))});
+{ const i8 = new Int8Array(EBIN);
+  E.h.forEach((h, i) => EMB.set(h, fromI8(i8.subarray(i * (DD + DC), (i + 1) * (DD + DC))))); }
+const toB64 = e => { const o = new Int8Array(DD + DC); const put = (v, off) => { let m = 0; for (const x of v) m = Math.max(m, Math.abs(x)); v.forEach((x, k) => o[off + k] = Math.round(x / m * 127)); }; put(e.d, 0); put(e.c, DD); return btoa(String.fromCharCode(...new Uint8Array(o.buffer))); };
+try { const extra = JSON.parse(localStorage.getItem('czEmb3') || '{}');
+  for (const h in extra) EMB.set(h, fromI8(Int8Array.from(atob(extra[h]), c => c.charCodeAt(0) << 24 >> 24))); } catch {}
+let ai = null;
+async function loadAI() {
+  if (ai) return ai;
+  status('ફોટો-શોધના 2 AI મોડેલ લોડ થાય છે (પહેલી વાર 2-4 મિનિટ, પછી ઝડપી)…');
+  let T = null;
+  for (const u of [TF, 'https://unpkg.com/@huggingface/transformers@3.8.1/dist/transformers.min.js']) {
+    try { T = await import(u); break; } catch (e) { console.warn(u, e); }
+  }
+  if (!T) throw new Error('લાઇબ્રેરી');
+  const pr = {}; const tick = e => { if (e.status === 'progress' && e.file.endsWith('.onnx')) { pr[e.name] = e.progress / 100; prog(Object.values(pr).reduce((a, b) => a + b, 0) / 2); } };
+  for (const host of [null, 'https://hf-mirror.com/']) {
+    try {
+      if (host) { T.env.remoteHost = host; status('બીજા સર્વરથી મોડેલ લોડ થાય છે…'); }
+      const [pd, md, pc, mc] = await Promise.all([
+        T.AutoProcessor.from_pretrained(MODEL), T.AutoModel.from_pretrained(MODEL, {dtype: 'fp32', progress_callback: tick}),
+        T.AutoProcessor.from_pretrained(CLIPM), T.CLIPVisionModelWithProjection.from_pretrained(CLIPM, {dtype: 'fp32', progress_callback: tick})]);
+      prog(null);
+      ai = {T, pd, md, pc, mc};
+      return ai;
+    } catch (e) { console.warn(host, e); prog(null); }
+  }
+  throw new Error('મોડેલ');
+}
+async function embed(img) {
+  const {pd, md, pc, mc} = ai;
+  const od = await md(await pd(img));
+  const d = norm((od.pooler_output || od.last_hidden_state).data.slice(0, DD));
+  const {image_embeds} = await mc(await pc(img));
+  const v = norm(image_embeds.data);
+  return {d, c: norm(Float32Array.from(v, (x, k) => x - MU[k]))};
+}
+async function fillMissing() {
+  const miss = P.filter(p => p.h && !p.hs.some(h => EMB.has(h))).slice(0, 80);
+  if (!miss.length) return;
+  let extra = {}; try { extra = JSON.parse(localStorage.getItem('czEmb3') || '{}'); } catch {}
+  for (let i = 0; i < miss.length; i++) {
+    status(`નવી પ્રોડક્ટના ફોટા તૈયાર થાય છે ${i + 1}/${miss.length}…`); prog((i + 1) / miss.length);
+    for (let w = 0; w < W.length; w++) {
+      try { const e = await embed(await ai.T.RawImage.fromURL(IMG(miss[i].h, w))); EMB.set(miss[i].h, e); extra[miss[i].h] = toB64(e); break; } catch {}
+    }
+  }
+  prog(null); try { localStorage.setItem('czEmb3', JSON.stringify(extra)); } catch {}
+}
+const dot = (a, b) => { let s = 0; for (let k = 0; k < a.length; k++) s += a[k] * b[k]; return s; };
+const sim = (q, e) => .7 * dot(q.d, e.d) + .3 * dot(q.c, e.c);
+async function photoSearch(file) {
+  await loadAI(); await fillMissing();
+  status('ફોટો મેચ થાય છે…');
+  const url = URL.createObjectURL(file);
+  const q = await embed(await ai.T.RawImage.fromURL(url));
+  const res = [];
+  for (const p of P) {
+    let best = -1, bh = '';
+    for (const h of p.hs) { const e = EMB.get(h); if (e) { const c = sim(q, e); if (c > best) { best = c; bh = h; } } }
+    if (best > -1) res.push([best, p, bh]);
+  }
+  res.sort((a, b) => b[0] - a[0]);
+  return {url, items: res.slice(0, 12)
+    .map(([s, p, bh]) => ({p, h: bh, label: s >= .75 ? 'એ જ પ્રોડક્ટ' : s >= .55 ? 'સિમિલર' : 'થોડું મળતું', top: s >= .75, pct: Math.round(Math.max(0, s) * 100)}))};
+}
+
+/* ---------- branch stock file ---------- */
+const key = s => tok(s).join(' ');
+try { const s = JSON.parse(localStorage.getItem('czStock') || 'null'); if (s) setStock(s.rows, s.name); } catch {}
+function setStock(rows, name) {
+  STOCK = new Map(rows.map(r => [key(r[0]), [r[1], r[2]]]));
+  $('stockinfo').textContent = `✅ ${name}: ${rows.length} પ્રોડક્ટનો સ્ટૉક લોડ થયો`;
+}
+$('stockf').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const wb = XLSX.read(await f.arrayBuffer());
+    const a = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, defval: ''});
+    let hi = a.findIndex(r => r.some(c => /katargam|yogi/i.test(c)));
+    if (hi < 0) throw 0;
+    const h = a[hi].map(c => String(c).toLowerCase());
+    const ni = h.findIndex(c => /name|item|product|નામ/.test(c)), ki = h.findIndex(c => /katargam/.test(c)), yi = h.findIndex(c => /yogi/.test(c));
+    if (ni < 0) throw 0;
+    const rows = a.slice(hi + 1).filter(r => r[ni]).map(r => [String(r[ni]), ki < 0 ? '' : r[ki], yi < 0 ? '' : r[yi]]);
+    setStock(rows, f.name);
+    try { localStorage.setItem('czStock', JSON.stringify({rows, name: f.name})); } catch {}
+    if (lastRun) lastRun();
+  } catch { $('stockinfo').textContent = '⚠️ ફાઇલમાં "Name", "Katargam", "Yogi Chowk" જેવા કૉલમ મળ્યા નહીં.'; }
+};
+
+/* ---------- render ---------- */
+function stockHtml(p) {
+  const f = STOCK && STOCK.get(key(p.n));
+  const s = f || (p.K != null ? [p.K, p.Y] : null);
+  if (s) {
+    const c = (lbl, v) => `<div class="${Number(v) > 0 ? 'yes' : 'zero'}">${lbl}<b>${esc(v === '' || v == null ? '—' : v)}</b></div>`;
+    return `<div class="st">${c('Katargam', s[0])}${c('Yogi Chowk', s[1])}</div>${f ? '' : `<div class="hint">સ્ટૉક ${esc(stockDate)} મુજબ</div>`}`;
+  }
+  return `<div class="web ${p.s ? 'y' : 'n'}">${p.s ? '● વેબસાઇટ પર સ્ટૉક છે' : '● વેબસાઇટ પર સ્ટૉક નથી'}</div>`;
+}
+const link = p => p.id ? SITE + 'product/' + encodeURIComponent(p.id) : SITE;
+function card(r) {
+  const p = r.p;
+  return `<div class="tag"><a class="ph" href="${esc(link(p))}" target="_blank" rel="noopener">${(r.h || p.h) ? `<img loading="lazy" src="${esc(IMG(r.h || p.h))}" data-h="${esc(r.h || p.h)}" alt="">` : ''}<span class="m ${r.top ? 'top' : ''}">${r.label}${r.pct != null ? ' · ' + r.pct + '%' : ''}</span></a>
+  <div class="tb"><a class="nm" href="${esc(link(p))}" target="_blank" rel="noopener">${esc(p.n)}</a>
+  <div class="pr">₹${esc(p.p)}</div><div class="hint">${p.k ? 'કાર્ટન ' + esc(p.k) + ' Pc' : ''}${p.k && p.c0 ? ' · ' : ''}${esc(p.c0 || '')}</div>
+  ${stockHtml(p)}
+  <div class="act"><button class="ghost cp" data-n="${esc(p.n)}">નામ કૉપી</button><a class="btn ${p.id ? '' : 'ghost'}" href="${esc(link(p))}" target="_blank" rel="noopener">${p.id ? 'પ્રોડક્ટ ખોલો ↗' : 'વેબસાઇટ'}</a></div></div></div>`;
+}
+function group(title, items, thumb) {
+  const q = thumb ? `<div class="tag qcard"><div class="ph"><img src="${thumb}" alt=""><span class="m top">તમારો ફોટો</span></div><div class="tb"><div class="nm">સરખાવવા માટે તમારો ફોટો</div><div class="hint">બાજુના રિઝલ્ટ સાથે મેળવો</div></div></div>` : '';
+  return `<section class="grp"><div class="gh"><h2>${esc(title)}</h2><span class="hint">${items.length ? items.length + ' રિઝલ્ટ' : ''}</span></div>
+  ${items.length || q ? `<div class="grid">${q}${items.map(card).join('')}</div>` : ''}${items.length ? '' : '<div class="none">આ નામની કે મળતી પ્રોડક્ટ મળી નથી. બીજો શબ્દ (અંગ્રેજીમાં) લખીને અથવા ફોટો નાખીને ટ્રાય કરો.</div>'}</section>`;
+}
+const status = t => $('status').textContent = t || '';
+const prog = v => { $('bar').hidden = v == null; if (v != null) $('bar').firstChild.style.width = Math.round(v * 100) + '%'; };
+let runId = 0;
+function runText() {
+  const lines = $('q').value.split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, 50);
+  lastRun = runText;
+  if (!lines.length) { $('out').innerHTML = ''; status(''); return; }
+  $('out').innerHTML = lines.map(l => group(l, textSearch(l))).join('');
+  status(lines.length > 1 ? `${lines.length} પ્રોડક્ટ શોધી` : '');
+}
+async function runPhotos(files) {
+  files = [...files].filter(f => f.type.startsWith('image/')).slice(0, 10);
+  if (!files.length) return;
+  const id = ++runId; lastRun = null;
+  $('out').innerHTML = '';
+  try {
+    const html = [];
+    for (let i = 0; i < files.length; i++) {
+      const r = await photoSearch(files[i]);
+      if (id !== runId) return;
+      html.push(group(files.length > 1 ? `ફોટો ${i + 1}` : 'તમારો ફોટો', r.items, r.url));
+      $('out').innerHTML = html.join('');
+    }
+    status('');
+  } catch (e) {
+    console.error(e); prog(null);
+    status(inFrame ? '⚠️ અહીં (Claude ની અંદર) ફોટો-શોધ નહીં ચાલે. ફાઇલ ડાઉનલોડ કરીને Chrome માં ખોલો.'
+      : `⚠️ ફોટો-શોધ ચાલુ ન થઈ (${e.message || 'નેટવર્ક'} ડાઉનલોડ ન થયું). ઇન્ટરનેટ ચેક કરીને ફરી ટ્રાય કરો; ઓફિસ Wi-Fi માં ન ચાલે તો મોબાઇલ ડેટાથી એક વાર ટ્રાય કરો.`);
+  }
+}
+
+/* ---------- events ---------- */
+let tmr; $('q').addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(runText, 250); });
+$('go').onclick = runText;
+$('clr').onclick = () => { $('q').value = ''; $('out').innerHTML = ''; status(''); $('q').focus(); };
+$('file').onchange = e => { runPhotos(e.target.files); e.target.value = ''; };
+$('q').addEventListener('paste', e => {
+  const imgs = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith('image/'));
+  if (imgs.length) { e.preventDefault(); runPhotos(imgs); }
+});
+const dz = $('drop');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); if (e.dataTransfer.files.length) runPhotos(e.dataTransfer.files); });
+$('out').addEventListener('click', async e => {
+  const b = e.target.closest('.cp'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.n); b.textContent = '✓ કૉપી થયું'; } catch { b.textContent = 'કૉપી ન થયું'; }
+});
+$('out').addEventListener('error', e => { const t = e.target; if (t.tagName === 'IMG' && t.dataset.h) { const i = +(t.dataset.f || 0) + 1; if (i < W.length) { t.dataset.f = i; t.src = IMG(t.dataset.h, i); } } }, true);
+
+/* ---------- load product list (live from GitHub, else built-in copy) ---------- */
+let stockDate = '';
+function rowObj(r) { const hs = r[5] || []; return {id: r[0], n: r[1], p: r[2], k: r[3], c0: r[4], hs, h: hs[0], K: r[6], Y: r[7], s: r[8], t: tok(r[1]), c: tok(r[4] || '')}; }
+const nk = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+function render() {
+  $('meta').textContent = `${P.length} પ્રોડક્ટ · સ્ટૉક ${stockDate} મુજબ`;
+  if ($('q').value.trim() && lastRun) lastRun();
+}
+stockDate = snap.updated;
+P = snap.products.map(rowObj);
+render();
+fetch(LIVE + '?t=' + Date.now()).then(r => r.json()).then(d => {
+  const names = new Set(P.map(p => nk(p.n))), imgs = new Set(P.flatMap(p => p.hs));
+  const add = (d.products || []).filter(r => !names.has(nk(r[0])) && !(r[3] && imgs.has(r[3])))
+    .map(r => rowObj(['', r[0].trim(), r[1], r[2], r[5], r[3] ? [r[3]] : [], null, null, r[4]]));
+  if (add.length) { P = add.concat(P); render(); }
+}).catch(() => {});
+$('q').focus();
+}
+</script>
+</body>
+</html>
