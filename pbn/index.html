@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PBN વિઝિટર</title>
+<meta name="theme-color" content="#1d3557">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PBN વિઝિટર">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* A meeting-room notebook: one big record button, a neat visitor card, a searchable register. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f8,#0e1422);--card:light-dark(#fff,#172033);--ink:light-dark(#14213d,#e6ebf5);--mut:light-dark(#5b6782,#9aa6c0);--line:light-dark(#dde3ee,#2a3550);--pri:light-dark(#1d3557,#7fa7e0);--acc:#e76f2e;--ok:#2a9d6f;--bad:#d64545;--in:light-dark(#f7f9fc,#111a2b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,'Noto Sans Gujarati','Noto Sans Devanagari',system-ui,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-x:clip}
+.top{position:sticky;top:0;z-index:5;background:#1d3557;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:18px;margin:0;font-weight:700;flex:1}
+.top small{opacity:.85;font-size:13px}
+main{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px;font-weight:700}
+.mut{color:var(--mut);font-size:13px}
+label.f{display:block;margin-bottom:10px;font-size:13px;color:var(--mut)}
+label.f>input,label.f>textarea,label.f>select{margin-top:4px}
+input,textarea,select{width:100%;font:16px Inter,'Noto Sans Gujarati','Noto Sans Devanagari',sans-serif;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button{font:600 15px Inter,'Noto Sans Gujarati',sans-serif;border:0;border-radius:12px;padding:11px 14px;min-height:44px;cursor:pointer;background:var(--in);color:var(--ink);border:1px solid var(--line)}
+button.pri{background:var(--pri);color:light-dark(#fff,#0e1422);border-color:transparent}
+button.acc{background:var(--acc);color:#fff;border-color:transparent}
+button.danger{color:var(--bad)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>button{flex:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+@media(max-width:420px){.g2{grid-template-columns:1fr}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.chip{border-radius:999px;padding:7px 12px;min-height:36px;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--pri);color:light-dark(#fff,#0e1422);border-color:transparent}
+.mic{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 4px}
+.micbtn{width:132px;height:132px;border-radius:50%;font-size:52px;display:grid;place-items:center;background:var(--acc);color:#fff;border:0;box-shadow:0 8px 24px rgb(231 111 46/.35)}
+.micbtn.on{background:var(--bad);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(214 69 69/.5)}70%{box-shadow:0 0 0 22px rgb(214 69 69/0)}100%{box-shadow:0 0 0 0 rgb(214 69 69/0)}}
+.timer{font:700 22px Inter;font-variant-numeric:tabular-nums}
+.live{min-height:84px;white-space:pre-wrap;background:var(--in);border:1px dashed var(--line);border-radius:12px;padding:10px;font-size:15px}
+.live i{color:var(--mut)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;background:none;border:0;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);padding:6px}
+.tabs button b{font-size:22px;line-height:1}
+.tabs button[aria-current=page]{color:var(--pri)}
+.hide{display:none!important}
+.v{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card);cursor:pointer}
+.v h3{margin:0;font-size:16px}
+.v .b{font-weight:600}
+.v .meta{font-size:13px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.tag{display:inline-block;background:light-dark(#e8eef8,#22304d);color:var(--pri);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
+.dhead{font-weight:700;margin:14px 2px 8px;color:var(--mut);font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 16px;border-radius:12px;z-index:20;font-size:14px;max-width:90vw;text-align:center}
+.note{background:light-dark(#fff6e8,#2a2214);border:1px solid light-dark(#f3d9b0,#4a3a1e);border-radius:12px;padding:10px;font-size:14px}
+.sheet{position:fixed;inset:0;z-index:15;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom))}
+audio{width:100%;margin:6px 0}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}
+/* PDF pages (drawn off screen) */
+#pdfroot{position:fixed;left:-10000px;top:0}
+.pg{position:relative;width:794px;height:1123px;background:#fff;color:#14213d;padding:40px 44px;font:14px/1.45 Inter,'Noto Sans Gujarati','Noto Sans Devanagari',sans-serif;overflow:hidden}
+.pg .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1d3557;padding-bottom:8px;margin-bottom:14px}
+.pg .ph b{font-size:22px;color:#1d3557}
+.pg .pv{border:1px solid #d5dceb;border-radius:10px;padding:10px 12px;margin-bottom:10px;break-inside:avoid}
+.pg .pv h4{margin:0 0 4px;font-size:16px}
+.pg .pv table{width:100%;border-collapse:collapse}
+.pg .pv td{padding:2px 6px 2px 0;vertical-align:top}
+.pg .pv td.k{color:#5b6782;width:120px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="top"><h1>PBN વિઝિટર</h1><small id="cnt"></small></div>
+<main>
+
+<!-- ============ RECORD ============ -->
+<section id="v-rec">
+  <div class="card">
+    <div class="mut">ભાષા (જે ભાષામાં વિઝિટર બોલે)</div>
+    <div class="chips" id="langs">
+      <button class="chip" data-l="gu-IN">ગુજરાતી</button>
+      <button class="chip" data-l="hi-IN">हिन्दी</button>
+      <button class="chip" data-l="en-IN">English</button>
+    </div>
+    <div class="mut">રીત</div>
+    <div class="chips" id="modes">
+      <button class="chip" data-m="live">ફોનનો અવાજ-ઓળખ (મફત)</button>
+      <button class="chip" data-m="ai">AI થી (વધુ સાચું)</button>
+    </div>
+    <div id="modehint" class="note hide"></div>
+    <div class="mic">
+      <button class="micbtn" id="mic" aria-label="રેકોર્ડ શરૂ કરો">🎙</button>
+      <div class="timer" id="timer">00:00</div>
+      <div class="mut" id="micstate">વિઝિટર બોલવાનું શરૂ કરે ત્યારે બટન દબાવો</div>
+    </div>
+    <div class="live" id="live"><i>અહીં બોલેલું લખાતું દેખાશે…</i></div>
+  </div>
+
+  <div class="card hide" id="form">
+    <h2>વિઝિટરની વિગત <span class="mut" id="formsrc"></span></h2>
+    <div class="g2">
+      <label class="f">તારીખ<input type="date" id="f-date"></label>
+      <label class="f">નામ<input id="f-name" autocomplete="off"></label>
+      <label class="f">બિઝનેસનું નામ<input id="f-business" autocomplete="off"></label>
+      <label class="f">કેટેગરી<input id="f-category" list="catlist" autocomplete="off"></label>
+      <label class="f">શું કામ કરે છે<input id="f-work" autocomplete="off"></label>
+      <label class="f">કોના રેફરન્સથી આવ્યા<input id="f-referredBy" list="reflist" autocomplete="off"></label>
+      <label class="f">મોબાઇલ<input id="f-mobile" inputmode="tel" autocomplete="off"></label>
+    </div>
+    <button id="notebtn" type="button">📝 નોટ ઉમેરો</button>
+    <label class="f hide" id="notewrap" style="margin-top:10px">મારી નોટ<textarea id="f-notes" rows="3" placeholder="જે પણ ઉમેરવું હોય તે લખો"></textarea></label>
+    <details style="margin-top:10px"><summary>બોલેલું આખું લખાણ (સુધારી શકો)</summary>
+      <textarea id="f-transcript" rows="5"></textarea>
+      <div class="row" style="margin-top:8px"><button id="refill" type="button">લખાણ પરથી ફરી ભરો</button><button id="aifill" type="button" class="hide">AI થી ભરો</button></div>
+    </details>
+    <audio id="f-audio" controls class="hide"></audio>
+    <div class="row" style="margin-top:12px"><button id="discard" type="button" class="danger">રદ કરો</button><button id="save" type="button" class="pri">✔ સેવ કરો</button></div>
+  </div>
+</section>
+
+<!-- ============ LIST ============ -->
+<section id="v-list" class="hide">
+  <div class="card">
+    <input id="q" type="search" placeholder="🔍 નામ, બિઝનેસ, કેટેગરી, રેફરન્સ, નોટ…">
+    <div class="g2" style="margin-top:8px">
+      <select id="fdate"><option value="">બધી તારીખ</option></select>
+      <select id="fcat"><option value="">બધી કેટેગરી</option></select>
+    </div>
+    <div class="row" style="margin-top:8px"><button id="pdf" class="acc">📄 આ યાદીની PDF</button></div>
+  </div>
+  <div id="list"></div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section id="v-set" class="hide">
+  <div class="card">
+    <h2>AI થી સાચું લખાણ (મરજિયાત)</h2>
+    <p class="mut" style="margin-top:0">iPhone ગુજરાતી અવાજ ઓળખતો નથી. Google નો Gemini key નાખશો તો અવાજ રેકોર્ડ થઈ AI ગુજરાતી, હિન્દી, English બધું લખીને ખાનાં ભરી દેશે. Key ફક્ત આ ફોનમાં જ રહે છે.</p>
+    <label class="f">Gemini API key<input id="s-key" type="password" autocomplete="off" placeholder="AIza…"></label>
+    <label class="f">મોડેલ<input id="s-model" autocomplete="off" placeholder="gemini-flash-latest"></label>
+    <div class="row"><button id="s-save" class="pri">સેવ</button><button id="s-test">ટેસ્ટ કરો</button></div>
+  </div>
+  <div class="card">
+    <h2>બેકઅપ</h2>
+    <p class="mut" style="margin-top:0">બધો ડેટા આ ફોનમાં જ સચવાય છે. ફોન બદલો કે ડેટા ન જાય એ માટે મહિને એક વાર બેકઅપ લઈ લો.</p>
+    <div class="row"><button id="b-exp">⬇ બેકઅપ ફાઇલ</button><button id="b-imp">⬆ બેકઅપ પાછો લાવો</button></div>
+    <input type="file" id="b-file" accept="application/json,.json" class="hide">
+    <p class="mut" id="storeinfo"></p>
+  </div>
+  <div class="card">
+    <h2>કેવી રીતે વાપરવું</h2>
+    <ol class="mut" style="padding-left:18px;margin:0">
+      <li>વિઝિટર બોલવાનું શરૂ કરે ત્યારે 🎙 દબાવો, પૂરું થાય ત્યારે ફરી દબાવો.</li>
+      <li>ખાનાં જાતે ભરાઈ જશે. ખોટું હોય તો સુધારો, નોટ ઉમેરો, સેવ કરો.</li>
+      <li>ફોન સ્પીકર/માઇક તરફ રાખો. રેકોર્ડિંગ વખતે સ્ક્રીન ચાલુ રહેશે.</li>
+      <li>યાદીમાં સર્ચ કરો, તારીખ પસંદ કરી PDF બનાવો.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<datalist id="catlist"></datalist>
+<datalist id="reflist"></datalist>
+<nav class="tabs">
+  <button data-t="rec" aria-current="page"><b>🎙</b>રેકોર્ડ</button>
+  <button data-t="list"><b>📋</b>યાદી</button>
+  <button data-t="set"><b>⚙</b>સેટિંગ</button>
+</nav>
+<div id="pdfroot"></div>
+
+<script src="extract.js"></script>
+<script src="vendor/html2canvas.min.js" defer></script>
+<script src="vendor/jspdf.umd.min.js" defer></script>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const gdate = (iso) => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}-${m}-${y}`; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const FIELDS = ['date', 'name', 'business', 'category', 'work', 'referredBy', 'mobile', 'notes', 'transcript'];
+const LABEL = { name: 'નામ', business: 'બિઝનેસ', category: 'કેટેગરી', work: 'કામ', referredBy: 'રેફરન્સ', mobile: 'મોબાઇલ', notes: 'નોટ', date: 'તારીખ' };
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function toast(msg, ms = 2600) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), ms); }
+
+// ---------------- storage (IndexedDB, on the phone) ----------------
+const DB = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('pbn-visitors', 1);
+      r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('visitors', { keyPath: 'id' }); d.createObjectStore('audio', { keyPath: 'id' }); };
+      r.onsuccess = () => { this.db = r.result; res(); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  tx(store, mode, fn) {
+    return new Promise((res, rej) => { const t = this.db.transaction(store, mode); const s = t.objectStore(store); const out = fn(s); t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error); });
+  },
+  all(store) { return this.tx(store, 'readonly', (s) => s.getAll()); },
+  get(store, id) { return this.tx(store, 'readonly', (s) => s.get(id)); },
+  put(store, v) { return this.tx(store, 'readwrite', (s) => s.put(v)); },
+  del(store, id) { return this.tx(store, 'readwrite', (s) => s.delete(id)); },
+};
+
+// ---------------- settings ----------------
+const S = {
+  get lang() { return localStorage.getItem('pbn.lang') || (isIOS ? 'hi-IN' : 'gu-IN'); }, set lang(v) { localStorage.setItem('pbn.lang', v); },
+  get mode() { return localStorage.getItem('pbn.mode') || 'live'; }, set mode(v) { localStorage.setItem('pbn.mode', v); },
+  get key() { return localStorage.getItem('pbn.key') || ''; }, set key(v) { localStorage.setItem('pbn.key', v); },
+  get model() { return localStorage.getItem('pbn.model') || ''; }, set model(v) { localStorage.setItem('pbn.model', v); },
+};
+
+// ---------------- tabs ----------------
+function show(t) {
+  $$('.tabs button').forEach((b) => b.setAttribute('aria-current', b.dataset.t === t ? 'page' : 'false'));
+  ['rec', 'list', 'set'].forEach((x) => $('#v-' + x).classList.toggle('hide', x !== t));
+  if (t === 'list') renderList();
+  if (t === 'set') renderSettings();
+  scrollTo(0, 0);
+}
+$$('.tabs button').forEach((b) => b.onclick = () => show(b.dataset.t));
+
+// ---------------- language and mode chips ----------------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function paintChips() {
+  $$('#langs .chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.l === S.lang));
+  $$('#modes .chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.m === S.mode));
+  const h = $('#modehint'); let msg = '';
+  if (S.mode === 'live') {
+    if (!SR) msg = 'આ બ્રાઉઝરમાં અવાજ-ઓળખ નથી. iPhone માં Safari અને Android માં Chrome વાપરો, અથવા "AI થી" રીત પસંદ કરો.';
+    else if (isIOS && S.lang === 'gu-IN') msg = 'iPhone ગુજરાતી અવાજ ઓળખતો નથી. ગુજરાતી બોલનાર માટે "हिन्दी" રાખો (લખાણ હિન્દી અક્ષરમાં આવશે) અથવા "AI થી" રીત વાપરો.';
+  } else if (!S.key) msg = 'AI રીત માટે સેટિંગમાં Gemini key નાખો. Key વગર પણ અવાજ સચવાઈ જશે, પછી key નાખી ભરી શકાશે.';
+  h.textContent = msg; h.classList.toggle('hide', !msg);
+}
+$$('#langs .chip').forEach((c) => c.onclick = () => { if (rec.on) return; S.lang = c.dataset.l; paintChips(); });
+$$('#modes .chip').forEach((c) => c.onclick = () => { if (rec.on) return; S.mode = c.dataset.m; paintChips(); });
+
+// ---------------- recording ----------------
+const rec = { on: false, t0: 0, tick: null, sr: null, committed: '', sessFinal: '', sessInterim: '', media: null, chunks: [], stream: null, wake: null, audioBlob: null };
+
+function paintLive() {
+  const txt = (rec.committed + ' ' + rec.sessFinal).trim();
+  $('#live').innerHTML = (txt || rec.sessInterim) ? esc(txt) + (rec.sessInterim ? ' <i>' + esc(rec.sessInterim) + '</i>' : '') : '<i>સાંભળી રહ્યું છે…</i>';
+}
+function setTimer() { const s = Math.floor((Date.now() - rec.t0) / 1000); $('#timer').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+async function keepAwake() { try { rec.wake = await navigator.wakeLock?.request('screen'); } catch {} }
+
+function startSR() {
+  const r = new SR();
+  r.lang = S.lang; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+  r.onresult = (e) => {
+    let fin = '', inter = '';
+    for (let i = 0; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript + ' '; else inter += x[0].transcript; }
+    rec.sessFinal = fin.trim(); rec.sessInterim = inter.trim(); paintLive();
+  };
+  r.onerror = (e) => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { toast('માઇકની પરવાનગી આપો (સેટિંગમાં જઈ Safari/Chrome ને માઇક Allow કરો)', 5000); stopRec(); }
+    else if (e.error === 'network') toast('ઇન્ટરનેટ ધીમું છે, અવાજ-ઓળખ માટે નેટ જોઈએ', 4000);
+    else if (e.error === 'language-not-supported') { toast('આ ફોનમાં આ ભાષા નથી. હિન્દી અથવા English પસંદ કરો', 5000); stopRec(); }
+  };
+  r.onend = () => {
+    rec.committed = (rec.committed + ' ' + (rec.sessFinal || rec.sessInterim)).trim();
+    rec.sessFinal = rec.sessInterim = '';
+    if (rec.on) setTimeout(() => { if (rec.on) { try { startSR(); } catch { setTimeout(() => rec.on && startSR(), 400); } } }, 150);
+    else finishLive();
+  };
+  rec.sr = r; r.start();
+}
+
+async function startRec() {
+  if (S.mode === 'live' && !SR) { toast('આ બ્રાઉઝરમાં અવાજ-ઓળખ નથી. "AI થી" રીત પસંદ કરો', 4000); return; }
+  rec.committed = rec.sessFinal = rec.sessInterim = ''; rec.chunks = []; rec.audioBlob = null;
+  $('#form').classList.add('hide');
+  try {
+    if (S.mode === 'ai') {
+      rec.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+      rec.media = new MediaRecorder(rec.stream, mime ? { mimeType: mime } : undefined);
+      rec.media.ondataavailable = (e) => e.data.size && rec.chunks.push(e.data);
+      rec.media.onstop = finishAudio;
+      rec.media.start(1000);
+      $('#live').innerHTML = '<i>અવાજ રેકોર્ડ થઈ રહ્યો છે… બંધ કર્યા પછી AI લખાણ બનાવશે</i>';
+    } else { startSR(); paintLive(); }
+  } catch (err) { toast('માઇક ચાલુ ન થયું: પરવાનગી આપો', 4000); console.error(err); return; }
+  rec.on = true; rec.t0 = Date.now(); setTimer(); rec.tick = setInterval(setTimer, 500);
+  $('#mic').classList.add('on'); $('#mic').textContent = '■'; $('#mic').setAttribute('aria-label', 'રેકોર્ડ બંધ કરો');
+  $('#micstate').textContent = 'રેકોર્ડ ચાલુ છે… પૂરું થાય ત્યારે ફરી દબાવો';
+  keepAwake();
+}
+
+function stopRec() {
+  if (!rec.on) return;
+  rec.on = false; clearInterval(rec.tick);
+  $('#mic').classList.remove('on'); $('#mic').textContent = '🎙'; $('#mic').setAttribute('aria-label', 'રેકોર્ડ શરૂ કરો');
+  $('#micstate').textContent = 'વિઝિટર બોલવાનું શરૂ કરે ત્યારે બટન દબાવો';
+  try { rec.wake?.release(); } catch {}
+  if (rec.sr) { try { rec.sr.stop(); } catch { finishLive(); } }
+  if (rec.media && rec.media.state !== 'inactive') rec.media.stop();
+}
+$('#mic').onclick = () => (rec.on ? stopRec() : startRec());
+
+function finishLive() {
+  rec.sr = null;
+  const text = rec.committed.trim();
+  paintLive();
+  openForm({ transcript: text, lang: S.lang, ...PBNExtract.extract(text) }, 'ફોનના અવાજ-ઓળખથી');
+  if (!text) toast('કંઈ સંભળાયું નહીં. ફોન માઇક/સ્પીકર પાસે રાખી ફરી ટ્રાય કરો, અથવા જાતે લખો', 4500);
+}
+
+async function finishAudio() {
+  rec.stream?.getTracks().forEach((t) => t.stop());
+  rec.audioBlob = new Blob(rec.chunks, { type: rec.media.mimeType || 'audio/webm' });
+  rec.media = null;
+  openForm({ transcript: '', lang: S.lang }, 'અવાજ સચવાયો');
+  if (S.key) await aiFill(); else toast('અવાજ સચવાયો. AI થી ભરવા સેટિંગમાં key નાખો', 4500);
+}
+
+// ---------------- form ----------------
+let cur = null; // { id?, audioId?, ... }
+function openForm(v, src) {
+  cur = { id: v.id || null, audioId: v.audioId || null, lang: v.lang || S.lang, createdAt: v.createdAt || Date.now() };
+  for (const k of FIELDS) $('#f-' + k).value = v[k] || '';
+  if (!v.date) $('#f-date').value = today();
+  $('#formsrc').textContent = src ? '· ' + src : '';
+  $('#notewrap').classList.toggle('hide', !v.notes);
+  $('#notebtn').classList.toggle('hide', !!v.notes);
+  $('#aifill').classList.toggle('hide', !S.key);
+  const a = $('#f-audio');
+  if (rec.audioBlob || v.audioId) {
+    a.classList.remove('hide');
+    (async () => { const b = rec.audioBlob || (await DB.get('audio', v.audioId))?.blob; if (b) a.src = URL.createObjectURL(b); else a.classList.add('hide'); })();
+  } else { a.classList.add('hide'); a.removeAttribute('src'); }
+  fillLists();
+  $('#form').classList.remove('hide');
+  $('#form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('#notebtn').onclick = () => { $('#notewrap').classList.remove('hide'); $('#notebtn').classList.add('hide'); $('#f-notes').focus(); };
+$('#refill').onclick = () => {
+  const x = PBNExtract.extract($('#f-transcript').value);
+  for (const k of ['name', 'business', 'category', 'work', 'referredBy', 'mobile']) if (x[k]) $('#f-' + k).value = x[k];
+  toast('લખાણ પરથી ખાનાં ફરી ભર્યાં');
+};
+$('#aifill').onclick = () => aiFill();
+$('#discard').onclick = () => { if ($('.sheet')) { $('.sheet .x').click(); return; } if (!confirm('આ એન્ટ્રી રદ કરવી છે?')) return; closeForm(); };
+function closeForm() { $('#form').classList.add('hide'); cur = null; rec.audioBlob = null; $('#live').innerHTML = '<i>અહીં બોલેલું લખાતું દેખાશે…</i>'; $('#timer').textContent = '00:00'; }
+
+$('#save').onclick = async () => {
+  const v = { id: cur.id || uid(), createdAt: cur.createdAt, updatedAt: Date.now(), lang: cur.lang, audioId: cur.audioId };
+  for (const k of FIELDS) v[k] = $('#f-' + k).value.trim();
+  if (!v.name && !v.business && !v.transcript && !rec.audioBlob && !v.audioId) { toast('નામ અથવા બિઝનેસ તો લખો'); return; }
+  if (rec.audioBlob) { v.audioId = v.id; await DB.put('audio', { id: v.id, blob: rec.audioBlob, mime: rec.audioBlob.type }); }
+  await DB.put('visitors', v);
+  const sheet = $('.sheet'); if (sheet) { $('#v-rec').append($('#form')); sheet.remove(); }
+  toast('✔ સેવ થયું: ' + (v.name || v.business));
+  closeForm(); updateCount();
+  if (!$('#v-list').classList.contains('hide')) renderList();
+};
+
+// ---------------- AI (Gemini, his own key, optional) ----------------
+const MODELS = () => [S.model, 'gemini-flash-latest', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'].filter((m, i, a) => m && a.indexOf(m) === i);
+const AI_PROMPT = `You will get one visitor introducing themselves at a PBN (Patel Business Network) business networking meeting in Surat, Gujarat, India. They may speak Gujarati, Hindi, English or a mix. Audio may be noisy from a hall microphone.
+Return only JSON with these string keys:
+"transcript": what they said, word for word, in the script of the language spoken (Gujarati script for Gujarati, Devanagari for Hindi, Latin for English),
+"name": the visitor's own name,
+"business": their company / firm / brand name,
+"work": what they do, in a few words,
+"category": a short business category in English (for example Textile, Insurance, Real Estate, CA, IT Services),
+"referredBy": the person who referred or invited them,
+"mobile": 10 digit mobile number if they said one.
+Use "" for anything not clearly said. Do not guess or invent.`;
+
+async function blobToWavB64(blob) {
+  const buf = await blob.arrayBuffer();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const audio = await new Promise((res, rej) => ctx.decodeAudioData(buf, res, rej));
+  ctx.close?.();
+  const rate = 16000, len = Math.ceil(audio.duration * rate);
+  const off = new OfflineAudioContext(1, len, rate);
+  const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
+  const out = (await off.startRendering()).getChannelData(0);
+  const ab = new ArrayBuffer(44 + out.length * 2), dv = new DataView(ab);
+  const w = (o, s) => [...s].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); dv.setUint32(4, 36 + out.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, out.length * 2, true);
+  for (let i = 0; i < out.length; i++) { const s = Math.max(-1, Math.min(1, out[i])); dv.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+  let bin = ''; const u8 = new Uint8Array(ab); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+async function gemini(parts) {
+  let lastErr = '';
+  for (const m of MODELS()) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': S.key },
+      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } }),
+    });
+    if (r.status === 404) { lastErr = 'model ' + m + ' not found'; continue; }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error?.message || ('HTTP ' + r.status));
+    const txt = j.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+    const clean = txt.replace(/^```(?:json)?|```$/g, '').trim();
+    return JSON.parse(clean);
+  }
+  throw new Error(lastErr || 'no model');
+}
+
+async function aiFill() {
+  if (!S.key) { toast('સેટિંગમાં Gemini key નાખો'); return; }
+  if (!navigator.onLine) { toast('ઇન્ટરનેટ નથી. અવાજ સચવાયો છે, નેટ આવે ત્યારે "AI થી ભરો" દબાવજો', 5000); return; }
+  const btn = $('#aifill'); btn.disabled = true; $('#formsrc').textContent = '· AI લખી રહ્યું છે…';
+  try {
+    let blob = rec.audioBlob; if (!blob && cur?.audioId) blob = (await DB.get('audio', cur.audioId))?.blob;
+    const parts = [{ text: AI_PROMPT }];
+    if (blob) parts.push({ inlineData: { mimeType: 'audio/wav', data: await blobToWavB64(blob) } });
+    else if ($('#f-transcript').value.trim()) parts.push({ text: 'Transcript of what they said:\n' + $('#f-transcript').value.trim() });
+    else { toast('અવાજ કે લખાણ નથી'); return; }
+    const x = await gemini(parts);
+    for (const k of ['transcript', 'name', 'business', 'category', 'work', 'referredBy', 'mobile']) if (x[k]) $('#f-' + k).value = String(x[k]).trim();
+    $('#formsrc').textContent = '· AI થી ભર્યું, એક વાર ચકાસી લો';
+  } catch (e) { console.error(e); $('#formsrc').textContent = ''; toast('AI ન ચાલ્યું: ' + e.message, 6000); }
+  finally { btn.disabled = false; }
+}
+
+// ---------------- list, search, filters ----------------
+let ALL = [];
+async function load() { ALL = (await DB.all('visitors')).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt); return ALL; }
+async function updateCount() { await load(); $('#cnt').textContent = ALL.length ? ALL.length + ' વિઝિટર' : ''; }
+function fillLists() {
+  const cats = new Set(PBNExtract.CATEGORIES), refs = new Set();
+  ALL.forEach((v) => { v.category && cats.add(v.category); v.referredBy && refs.add(v.referredBy); });
+  $('#catlist').innerHTML = [...cats].map((c) => `<option value="${esc(c)}">`).join('');
+  $('#reflist').innerHTML = [...refs].map((c) => `<option value="${esc(c)}">`).join('');
+}
+function filtered() {
+  const q = $('#q').value.trim().toLowerCase(), d = $('#fdate').value, c = $('#fcat').value;
+  return ALL.filter((v) => (!d || v.date === d) && (!c || v.category === c) &&
+    (!q || q.split(/\s+/).every((w) => ['name', 'business', 'category', 'work', 'referredBy', 'mobile', 'notes', 'transcript', 'date'].some((k) => String(v[k] || '').toLowerCase().includes(w) || (k === 'date' && gdate(v.date).includes(w))))));
+}
+async function renderList() {
+  await load(); fillLists();
+  const dsel = $('#fdate'), csel = $('#fcat'), dv = dsel.value, cv = csel.value;
+  const dates = [...new Set(ALL.map((v) => v.date))].filter(Boolean);
+  dsel.innerHTML = '<option value="">બધી તારીખ</option>' + dates.map((d) => `<option value="${d}">${gdate(d)} (${ALL.filter((v) => v.date === d).length})</option>`).join(''); dsel.value = dates.includes(dv) ? dv : '';
+  const cats = [...new Set(ALL.map((v) => v.category).filter(Boolean))].sort();
+  csel.innerHTML = '<option value="">બધી કેટેગરી</option>' + cats.map((c) => `<option>${esc(c)}</option>`).join(''); csel.value = cats.includes(cv) ? cv : '';
+  const rows = filtered(), box = $('#list');
+  if (!ALL.length) { box.innerHTML = '<div class="card mut">હજી કોઈ વિઝિટર સેવ નથી. 🎙 રેકોર્ડમાંથી શરૂ કરો.</div>'; return; }
+  if (!rows.length) { box.innerHTML = '<div class="card mut">કંઈ મળ્યું નહીં.</div>'; return; }
+  let html = '', last = '';
+  for (const v of rows) {
+    if (v.date !== last) { last = v.date; html += `<div class="dhead">${gdate(v.date)} · ${rows.filter((x) => x.date === v.date).length} વિઝિટર</div>`; }
+    html += `<div class="v" data-id="${v.id}"><h3>${esc(v.name || '(નામ નથી)')}</h3>
+      ${v.business ? `<div class="b">${esc(v.business)}</div>` : ''}
+      <div class="meta">${v.category ? `<span class="tag">${esc(v.category)}</span>` : ''}${v.work ? `<span>${esc(v.work)}</span>` : ''}${v.referredBy ? `<span>રેફ: ${esc(v.referredBy)}</span>` : ''}${v.mobile ? `<span>📞 ${esc(v.mobile)}</span>` : ''}${v.notes ? '<span>📝</span>' : ''}</div></div>`;
+  }
+  box.innerHTML = html;
+  $$('.v', box).forEach((el) => el.onclick = () => openDetail(el.dataset.id));
+}
+['q', 'fdate', 'fcat'].forEach((id) => $('#' + id).addEventListener('input', () => renderList()));
+
+function openDetail(id) {
+  const v = ALL.find((x) => x.id === id); if (!v) return;
+  const sh = document.createElement('div'); sh.className = 'sheet';
+  sh.innerHTML = `<div><div class="row" style="margin-bottom:10px"><button class="x">✕ બંધ</button><button class="one acc">📄 PDF</button><button class="del danger">🗑 કાઢો</button></div><div class="slot"></div></div>`;
+  document.body.append(sh);
+  const form = $('#form'); sh.querySelector('.slot').append(form);
+  openForm(v, 'સુધારો');
+  sh.querySelector('.x').onclick = () => { $('#v-rec').append(form); closeForm(); sh.remove(); };
+  sh.querySelector('.one').onclick = () => makePdf([v]);
+  sh.querySelector('.del').onclick = async () => { if (!confirm('આ વિઝિટર કાયમ માટે કાઢી નાખવો છે?')) return; await DB.del('visitors', v.id); if (v.audioId) await DB.del('audio', v.audioId); $('#v-rec').append(form); closeForm(); sh.remove(); toast('કાઢી નાખ્યું'); updateCount(); renderList(); };
+  sh.addEventListener('click', (e) => { if (e.target === sh) sh.querySelector('.x').click(); });
+}
+
+// ---------------- PDF ----------------
+$('#pdf').onclick = () => { const r = filtered(); if (!r.length) { toast('યાદી ખાલી છે'); return; } makePdf(r); };
+async function makePdf(rows) {
+  if (!window.jspdf || !window.html2canvas) { toast('PDF સાધન લોડ થાય છે, ફરી દબાવો'); return; }
+  toast('PDF બની રહી છે…');
+  await document.fonts.ready;
+  const root = $('#pdfroot'); root.innerHTML = '';
+  const d = $('#fdate').value, dates = [...new Set(rows.map((v) => v.date))];
+  const title = rows.length === 1 ? (rows[0].name || 'વિઝિટર') : (dates.length === 1 ? 'મીટિંગ ' + gdate(dates[0]) : 'બધા વિઝિટર');
+  const sub = `${rows.length} વિઝિટર · બનાવી ${gdate(today())}`;
+  const newPage = () => { const p = document.createElement('div'); p.className = 'pg'; p.innerHTML = `<div class="ph"><div><b>PBN વિઝિટર યાદી</b><div>${esc(title)}</div></div><div style="text-align:right;color:#5b6782">${esc(sub)}</div></div>`; root.append(p); return p; };
+  let pg = newPage(); let n = 0;
+  for (const v of rows) {
+    n++;
+    const block = document.createElement('div'); block.className = 'pv';
+    const tr = (k) => v[k] ? `<tr><td class="k">${LABEL[k]}</td><td>${esc(v[k])}</td></tr>` : '';
+    block.innerHTML = `<h4>${n}. ${esc(v.name || '(નામ નથી)')}</h4><table>${tr('date').replace(esc(v.date), gdate(v.date))}${tr('business')}${tr('category')}${tr('work')}${tr('referredBy')}${tr('mobile')}${tr('notes')}</table>`;
+    pg.append(block);
+    if (block.offsetTop + block.offsetHeight > 1123 - 40 && pg.children.length > 2) { block.remove(); pg = newPage(); pg.append(block); }
+  }
+  const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pages = $$('.pg', root);
+  for (let i = 0; i < pages.length; i++) {
+    const c = await html2canvas(pages[i], { scale: 2, backgroundColor: '#fff', useCORS: true });
+    if (i) pdf.addPage();
+    pdf.addImage(c.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 595.28, 841.89);
+  }
+  root.innerHTML = '';
+  const fname = ('PBN_Visitors_' + (rows.length === 1 ? (rows[0].name || 'visitor') : (dates.length === 1 ? gdate(dates[0]) : gdate(today())))).replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '_') + '.pdf';
+  const blob = pdf.output('blob'); const file = new File([blob], fname, { type: 'application/pdf' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: fname }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.append(a); a.click(); a.remove();
+  toast('PDF તૈયાર: ' + fname);
+}
+
+// ---------------- settings and backup ----------------
+async function renderSettings() {
+  $('#s-key').value = S.key; $('#s-model').value = S.model;
+  await load();
+  let info = ALL.length + ' વિઝિટર ફોનમાં સચવાયેલા છે.';
+  try { if (await navigator.storage?.persisted?.()) info += ' ડેટા કાયમી સ્ટોરેજમાં છે.'; } catch {}
+  $('#storeinfo').textContent = info;
+}
+$('#s-save').onclick = () => { S.key = $('#s-key').value.trim(); S.model = $('#s-model').value.trim(); paintChips(); toast('સેવ થયું'); };
+$('#s-test').onclick = async () => {
+  S.key = $('#s-key').value.trim(); S.model = $('#s-model').value.trim();
+  if (!S.key) { toast('પહેલાં key નાખો'); return; }
+  try { const x = await gemini([{ text: AI_PROMPT }, { text: 'Transcript of what they said:\nમારું નામ રમેશ પટેલ છે, શ્રી હરિ ટેક્સટાઇલ, સાડીનું કામ, મહેશભાઈના રેફરન્સથી આવ્યો છું' }]); toast('✔ AI ચાલે છે: ' + (x.name || '') + ', ' + (x.business || ''), 5000); }
+  catch (e) { toast('✖ AI ન ચાલ્યું: ' + e.message, 6000); }
+};
+$('#b-exp').onclick = async () => {
+  await load();
+  const blob = new Blob([JSON.stringify({ app: 'pbn-visitors', v: 1, at: new Date().toISOString(), visitors: ALL }, null, 1)], { type: 'application/json' });
+  const fname = 'PBN_Visitors_Backup_' + gdate(today()) + '.json', file = new File([blob], fname, { type: 'application/json' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: fname }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.append(a); a.click(); a.remove();
+};
+$('#b-imp').onclick = () => $('#b-file').click();
+$('#b-file').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); const list = Array.isArray(j) ? j : j.visitors;
+    if (!Array.isArray(list)) throw new Error('ખોટી ફાઇલ');
+    let n = 0; for (const v of list) { if (v && v.id) { await DB.put('visitors', v); n++; } }
+    toast(n + ' વિઝિટર પાછા લાવ્યા'); updateCount(); renderSettings();
+  } catch (err) { toast('ફાઇલ વાંચી ન શકાઈ: ' + err.message, 5000); }
+  e.target.value = '';
+};
+
+// ---------------- start ----------------
+(async () => {
+  await DB.open(); paintChips(); updateCount();
+  try { await navigator.storage?.persist?.(); } catch {}
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && rec.on && !rec.wake) keepAwake(); });
+})();
+</script>
+</body>
+</html>
