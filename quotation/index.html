@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quotation Maker</title>
+<meta name="theme-color" content="#0f6b74">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quotation">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;600;700&family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm shop-counter tool, quick to fill with one thumb
+   IDEA: the duplicate quotation pad a trader keeps on the counter
+   PICTURE: the live A4 quotation itself, in five looks
+   COLOUR and TYPE: deep teal ink, warm coral action, Poppins + Noto Sans Gujarati
+   LAYOUT: one column form, sticky action bar, bottom tabs */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f2,#0d1a1c);--card:light-dark(#fff,#152629);--ink:light-dark(#0f2a2e,#e5efee);--mut:light-dark(#5d7377,#9db3b6);--line:light-dark(#d6e2e1,#28403f);--pri:light-dark(#0f6b74,#3fb3bd);--acc:#ff6a3d;--in:light-dark(#f6faf9,#0f1f22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,'Noto Sans Gujarati',system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:18px;margin:0;font-weight:600;flex:1}
+.top small{opacity:.8;font-size:13px}
+main{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card h2 span{font-size:13px;color:var(--mut);font-weight:400}
+label.f{display:block;margin-bottom:10px;font-size:13px;color:var(--mut)}
+label.f>input,label.f>textarea,label.f>select{margin-top:4px}
+input,textarea,select{width:100%;font:16px Poppins,'Noto Sans Gujarati',sans-serif;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.g3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:8px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.acc{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.ghost{background:transparent}
+.seg{display:flex;background:var(--in);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:transparent;font-size:14px;min-height:38px}
+.seg button.on{background:var(--pri);color:#fff}
+.it{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--in)}
+.it-h{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.it-h b{flex:1;font-size:14px}
+.it-h button{min-height:36px;min-width:36px;padding:4px 8px;font-size:14px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);min-height:44px}
+.chk input{width:22px;height:22px;min-height:0}
+.amt{font-size:14px;color:var(--mut);text-align:right;margin-top:4px}
+.sum{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px;margin-top:6px}
+.sum .big{font-size:22px;font-weight:700;color:var(--pri)}
+.wd{font-size:13px;color:var(--mut);margin-top:6px}
+.fmts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.fm{flex-direction:column;padding:6px;font-size:12px;gap:4px;min-height:70px}
+.fm i{display:block;width:100%;height:34px;border-radius:6px}
+.fm.on{border:2px solid var(--acc)}
+.bar{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px;padding:8px 12px;background:var(--card);border-top:1px solid var(--line);max-width:720px;margin:0 auto}
+.bar button{flex:1}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;border:0;border-radius:0;background:transparent;flex-direction:column;gap:0;font-size:12px;min-height:62px;color:var(--mut)}
+.tabs button svg{width:22px;height:22px}
+.tabs button.on{color:var(--pri);font-weight:600}
+.srch{margin-bottom:10px}
+.qi{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:8px}
+.qi .m{flex:1;cursor:pointer}
+.qi .m b{display:block;font-size:15px}
+.qi .m small{color:var(--mut);font-size:13px}
+.qi .r{text-align:right;font-weight:600;white-space:nowrap;font-size:15px}
+.qi .act{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}
+.qi .act button{min-height:36px;padding:4px 10px;font-size:13px}
+.st{display:inline-block;font-size:11px;padding:1px 8px;border-radius:20px;background:var(--in);border:1px solid var(--line);margin-left:6px;color:var(--mut)}
+.st.s1{color:#c06a00;border-color:#f0b860}.st.s2{color:#118a4e;border-color:#6fd3a0}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.note{font-size:13px;color:var(--mut)}
+.warn{background:#fff3cd;color:#6b4e00;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.logo-box{display:flex;gap:12px;align-items:center}
+.logo-box img{width:72px;height:72px;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.pv{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+.pv[hidden]{display:none}
+.pv-top{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+.pv-top b{flex:1}
+.pv-f{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;scroll-snap-type:x mandatory}
+.pv-f button{flex:none;scroll-snap-align:start;font-size:14px;min-height:38px}
+.pv-f button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pv-s{flex:1;overflow:auto;padding:10px 12px 16px;-webkit-overflow-scrolling:touch}
+.pv-w{margin:0 auto;box-shadow:0 6px 30px rgba(0,0,0,.18);background:#fff;overflow:hidden;position:relative}
+.pv-w>.pg{transform-origin:0 0;position:absolute;left:0;top:0}
+.pv-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#10282d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+#busy{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
+#busy[hidden]{display:none}
+#rh{position:fixed;left:-10000px;top:0;width:794px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* ---------- quotation page (A4 at 794px) ---------- */
+.pg{width:794px;min-height:1123px;background:#fff;color:#222;font:13px/1.5 Poppins,'Noto Sans Gujarati',sans-serif;position:relative;display:flex;flex-direction:column;overflow:hidden;text-align:left}
+.pg p{margin:0}
+.pg table{width:100%;border-collapse:collapse}
+.pg td,.pg th{padding:7px 10px;vertical-align:middle}
+.pg .c-n{width:52px;text-align:center}.pg .c-q{width:90px;text-align:center}.pg .c-r{width:100px;text-align:right}.pg .c-a{width:170px;text-align:center;font-weight:600;white-space:nowrap}
+.pg .f-l{text-align:right}
+.pg .wd{margin:6px 0 0;font-size:12.5px;color:#333}
+.pg .blk{margin-top:14px}
+.pg .blk h4{margin:0 0 3px;font-size:13px;font-weight:600}
+.pg .blk p{padding-left:24px;font-size:12.5px}
+.pg .sg{margin-top:26px;margin-left:auto;width:230px;font-size:12.5px;line-height:2}
+.pg .sg .ln{border-top:1px solid #999;margin-top:38px;padding-top:2px;font-size:11px;color:#666}
+.pg .ct{display:flex;gap:28px;flex-wrap:wrap;font-size:12.5px;align-items:center}
+.pg .ct span{display:inline-flex;align-items:center;gap:7px}
+.pg .ct svg{width:18px;height:18px}
+.pg .body{padding:0 70px;flex:1}
+/* wave */
+.t-wave .w-svg{position:absolute;left:0;top:0;width:794px;height:470px}
+.t-wave .w-head{position:relative;height:462px;padding:52px 70px 0}
+.t-wave h1{font-size:30px;font-weight:800;margin:0 0 22px;text-decoration:underline;text-underline-offset:5px;letter-spacing:.5px}
+.t-wave .w-two{display:flex;gap:26px;margin-top:16px;max-width:430px}
+.t-wave .w-two>div{flex:1}
+.t-wave .w-addr{margin-top:12px;font-size:12.5px}
+.t-wave .w-logo{position:absolute;right:46px;top:30px;width:200px;height:200px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.t-wave .w-logo img{max-width:72%;max-height:60%}
+.t-wave .w-logo b{font-size:20px;color:#555;text-align:center;padding:10px}
+.t-wave table{margin-top:4px}
+.t-wave thead th{color:var(--tc);font-weight:500;font-size:14px;border-bottom:2px solid #333;padding-bottom:4px}
+.t-wave thead .c-n{border-bottom:0}
+.t-wave tbody td,.t-wave tfoot td{border:1px solid #333;font-size:12.5px}
+.t-wave tbody .c-d{text-align:center;font-weight:600}
+.t-wave tfoot .f-l{text-align:center}
+.t-wave tfoot .tot td{color:#d00000;font-weight:700}
+.t-wave .blk h4{text-decoration:underline}
+.t-wave .w-foot{position:relative;margin-top:auto;height:150px}
+.t-wave .w-foot .ct{position:absolute;left:96px;top:4px}
+.t-wave .w-foot .wf{position:absolute;left:0;bottom:0;width:794px;height:110px}
+/* classic */
+.t-classic{padding:46px 56px 34px}
+.t-classic .c-head{text-align:center;border-bottom:3px double #222;padding-bottom:12px}
+.t-classic .c-head img{max-height:74px;max-width:220px;margin-bottom:6px}
+.t-classic .c-head h2{font-size:24px;margin:0;font-weight:700;letter-spacing:.5px}
+.t-classic .c-head p{font-size:12px;color:#444}
+.t-classic h1{text-align:center;font-size:18px;letter-spacing:6px;margin:16px 0;font-weight:600}
+.t-classic .c-info{display:flex;gap:16px;margin-bottom:16px}
+.t-classic .c-info>div{flex:1;border:1px solid #222;padding:10px 12px;font-size:12.5px}
+.t-classic .c-info h4{margin:0 0 4px;font-size:12px;color:#666;font-weight:500}
+.t-classic th{background:#ececec;border:1px solid #222;font-weight:600}
+.t-classic td{border:1px solid #222}
+.t-classic tfoot .tot td{background:#ececec;font-weight:700;font-size:14px}
+.t-classic .body{padding:0}
+.t-classic .c-foot{margin-top:auto;padding-top:14px;border-top:1px solid #222;font-size:11.5px;color:#444;text-align:center}
+/* modern */
+.t-modern{padding:44px 54px 34px 72px}
+.t-modern .m-bar{position:absolute;left:0;top:0;bottom:0;width:16px;background:var(--tc)}
+.t-modern .m-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.t-modern .m-biz{display:flex;gap:14px;align-items:center}
+.t-modern .m-biz img{max-height:70px;max-width:120px}
+.t-modern .m-biz h2{margin:0;font-size:22px;font-weight:700;color:#111}
+.t-modern .m-biz p{font-size:12px;color:#555}
+.t-modern .m-q{text-align:right}
+.t-modern .m-q h1{margin:0;font-size:34px;font-weight:800;color:var(--tc);line-height:1.1}
+.t-modern .m-q p{font-size:12.5px;color:#444}
+.t-modern .m-cl{display:flex;gap:16px;margin:24px 0 18px}
+.t-modern .m-cl>div{flex:1;background:var(--tl);border-radius:10px;padding:12px 14px;font-size:12.5px}
+.t-modern .m-cl h4{margin:0 0 3px;font-size:11px;color:var(--tc);font-weight:600;text-transform:uppercase}
+.t-modern thead th{background:var(--tc);color:#fff;font-weight:600}
+.t-modern tbody tr:nth-child(even) td{background:var(--tl)}
+.t-modern tbody td{border-bottom:1px solid #e5e5e5}
+.t-modern tbody td.c-a{border-left:1px solid #e5e5e5}
+.t-modern tfoot td{font-size:13px}
+.t-modern tfoot .tot td{background:var(--tc);color:#fff;font-weight:700;font-size:15px}
+.t-modern .body{padding:0}
+.t-modern .m-foot{margin-top:auto;padding-top:14px;border-top:2px solid var(--tc);color:#444}
+/* minimal */
+.t-minimal{padding:70px 76px 44px;font-family:Inter,'Noto Sans Gujarati',sans-serif;color:#1d1d1d}
+.t-minimal .n-head{display:flex;justify-content:space-between;align-items:flex-start}
+.t-minimal .n-head img{max-height:64px;max-width:170px}
+.t-minimal h2{font-family:'DM Serif Display',serif;font-weight:400;font-size:28px;margin:0}
+.t-minimal .n-sub{font-size:12px;color:#777}
+.t-minimal h1{font-family:'DM Serif Display',serif;font-weight:400;font-size:46px;margin:40px 0 4px;line-height:1}
+.t-minimal .n-meta{display:flex;gap:40px;font-size:12px;color:#666;padding-bottom:22px;border-bottom:1px solid #ddd;margin-bottom:18px}
+.t-minimal .n-meta b{display:block;color:#1d1d1d;font-size:13px;font-weight:600}
+.t-minimal th{font-weight:500;color:#888;font-size:11.5px;border-bottom:1px solid #1d1d1d;text-align:left}
+.t-minimal th.c-a,.t-minimal td.c-a{text-align:right}
+.t-minimal td{border-bottom:1px solid #eee}
+.t-minimal tfoot td{border:0;padding:5px 10px}
+.t-minimal tfoot .tot td{font-family:'DM Serif Display',serif;font-size:24px;font-weight:400;border-top:1px solid #1d1d1d;padding-top:10px}
+.t-minimal .body{padding:0}
+.t-minimal .n-foot{margin-top:auto;padding-top:14px;border-top:1px solid #ddd;color:#777}
+/* bold */
+.t-bold .b-top{background:#14181f;color:#fff;padding:44px 56px 30px;display:flex;justify-content:space-between;gap:24px}
+.t-bold .b-top h1{font-size:54px;font-weight:800;margin:0;line-height:1;letter-spacing:1px}
+.t-bold .b-top p{font-size:12.5px;color:#c9ced6}
+.t-bold .b-top h2{margin:14px 0 2px;font-size:18px;font-weight:600;color:#fff}
+.t-bold .b-lg{width:120px;height:120px;background:#fff;border-radius:18px;display:flex;align-items:center;justify-content:center;flex:none}
+.t-bold .b-lg img{max-width:84%;max-height:84%}
+.t-bold .b-strip{background:var(--tc);color:#fff;padding:16px 56px;display:flex;gap:20px;font-size:12.5px}
+.t-bold .b-strip>div{flex:1}
+.t-bold .b-strip h4{margin:0;font-size:11px;font-weight:500;opacity:.85;text-transform:uppercase}
+.t-bold .b-strip b{font-size:14px}
+.t-bold .body{padding:24px 56px 0}
+.t-bold thead th{background:#14181f;color:#fff;font-weight:600}
+.t-bold tbody tr:nth-child(odd) td{background:#f3f4f6}
+.t-bold tbody td.c-a{background:#fff!important;border-left:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb}
+.t-bold tfoot td{font-size:13px}
+.t-bold tfoot .tot td{background:var(--tc);color:#fff;font-size:20px;font-weight:800;padding:12px 10px}
+.t-bold .b-foot{margin-top:auto;background:#14181f;color:#e5e7eb;padding:16px 56px}
+[hidden]{display:none!important}
+#login{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:calc(30px + env(safe-area-inset-top)) 16px 30px}
+#login .box{max-width:400px;margin:0 auto}
+#login .brand{text-align:center;margin:10px 0 18px}
+#login .brand img{width:72px;height:72px;border-radius:18px}
+#login .brand h1{font-size:22px;margin:8px 0 2px}
+#login .brand p{margin:0;color:var(--mut);font-size:14px}
+#login .err{color:#d33;font-size:14px;min-height:20px;margin:4px 0 8px}
+#login .sw{text-align:center;margin-top:14px;font-size:14px;color:var(--mut)}
+#login .sw button{border:0;background:none;color:var(--pri);font-weight:600;min-height:auto;padding:4px}
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .in{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.sheet .in b{font-size:16px}
+.sheet .in small{color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="login" hidden><div class="box">
+ <div class="brand"><img src="icon-192.png" alt=""><h1>Quotation Maker</h1><p>Make, save and share quotations</p></div>
+ <div class="card">
+  <h2 id="lgT">Log in</h2>
+  <label class="f" id="lgNameW" hidden>Your name or business name<input id="lgName" autocomplete="organization" placeholder="e.g. ZENFORM Studio"></label>
+  <label class="f">Mobile number<input id="lgPhone" inputmode="numeric" autocomplete="tel" placeholder="10 digit mobile number" maxlength="14"></label>
+  <label class="f">PIN (4 to 6 digits)<input id="lgPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••"></label>
+  <label class="f" id="lgPin2W" hidden>Type the PIN again<input id="lgPin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="••••"></label>
+  <label class="f" id="lgInvW" hidden>Invite code<input id="lgInv" autocomplete="off"></label>
+  <div class="err" id="lgErr"></div>
+  <button id="lgGo" class="acc" style="width:100%">Log in</button>
+  <div class="sw"><span id="lgSwT">New here?</span> <button id="lgSw">Create account</button></div>
+ </div>
+ <p class="note" style="text-align:center;font-size:13px;color:var(--mut)">Your quotations are private. Only you can see them after you log in with your mobile number and PIN.</p>
+</div></div>
+<div class="sheet" id="sheet" hidden><div class="in"><b>Your file is ready</b><small id="shN"></small><button id="shGo" class="acc">Share</button><button id="shDl">Save to phone</button><button id="shX" class="ghost">Close</button></div></div>
+<header class="top"><h1 id="appName">Quotation Maker</h1><small id="dbState"></small></header>
+<main>
+<div id="warn" class="warn" hidden></div>
+
+<section id="v-editor">
+ <div class="card">
+  <h2>Client details</h2>
+  <label class="f">Client name<input data-k="client" autocomplete="off" placeholder="e.g. Himmatbhai"></label>
+  <div class="g2">
+   <label class="f">Mobile<input data-k="phone" inputmode="tel" placeholder="98xxxxxxxx"></label>
+   <label class="f">Status<select data-k="status"><option value="draft">Draft</option><option value="sent">Sent</option><option value="won">Accepted</option></select></label>
+  </div>
+  <label class="f">Site / Address<textarea data-k="site" rows="2" placeholder="e.g. Vesu, Surat."></textarea></label>
+  <label class="f">Subject (optional)<input data-k="subject" placeholder="e.g. Interior work for 3BHK"></label>
+  <div class="g2">
+   <label class="f">Quotation no.<input data-k="no" placeholder="Auto"></label>
+   <label class="f">Date<input data-k="date" type="date"></label>
+  </div>
+  <label class="f">Valid till (optional)<input data-k="validTill" type="date"></label>
+ </div>
+
+ <div class="card">
+  <h2>Items &amp; pricing</h2>
+  <div class="seg" id="modeSeg"><button data-m="amount">Amount only</button><button data-m="qty">Qty × Rate</button></div>
+  <div id="items"></div>
+  <button id="addItem" class="pri" style="width:100%">+ Add item</button>
+ </div>
+
+ <div class="card">
+  <h2>Totals</h2>
+  <div class="g2">
+   <label class="f">Discount<input data-k="disc" inputmode="decimal" placeholder="0"></label>
+   <label class="f">Discount type<select data-k="discType"><option value="amt">Rupees</option><option value="pct">Percent %</option></select></label>
+  </div>
+  <div class="g2">
+   <label class="f">GST %<select data-k="gst"><option value="0">No GST</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select></label>
+   <label class="chk" style="margin-top:16px"><input type="checkbox" data-k="round"> Round off</label>
+  </div>
+  <label class="chk"><input type="checkbox" data-k="showWords"> Show amount in words</label>
+  <div class="sum" id="sum"></div>
+  <div class="wd" id="words"></div>
+ </div>
+
+ <div class="card">
+  <h2>Terms</h2>
+  <label class="f">Payment terms<textarea data-k="payTerms" rows="2" placeholder="Advance: 80,000/-"></textarea></label>
+  <label class="f">Other terms / notes<textarea data-k="notes" rows="3" placeholder="e.g. Material extra at actual"></textarea></label>
+  <label class="chk"><input type="checkbox" data-k="showBank"> Print bank details (from Settings)</label>
+ </div>
+
+ <div class="card">
+  <h2>Choose format</h2>
+  <div class="fmts" id="fmts"></div>
+ </div>
+</section>
+
+<section id="v-list" hidden>
+ <input id="q" class="srch" type="search" placeholder="Search by name, number or mobile">
+ <div id="list"></div>
+</section>
+
+<section id="v-settings" hidden>
+ <div class="card">
+  <h2>Your business</h2>
+  <div class="logo-box" style="margin-bottom:12px"><img id="logoImg" alt="Logo" hidden><div><label class="btn" for="logoIn">Choose logo</label><input id="logoIn" type="file" accept="image/*" hidden> <button id="logoDel" class="ghost" hidden>Remove</button><div class="note">Photo or PNG logo</div></div></div>
+  <label class="f">Business name<input data-s="name" placeholder="e.g. ZENFORM Studio"></label>
+  <label class="f">Tagline (optional)<input data-s="tagline"></label>
+  <div class="g2">
+   <label class="f">Your label<input data-s="fromLabel" placeholder="Consultant"></label>
+   <label class="f">GSTIN<input data-s="gstin"></label>
+  </div>
+  <label class="f">Address<textarea data-s="address" rows="3"></textarea></label>
+  <div class="g2">
+   <label class="f">Phone<input data-s="phone" inputmode="tel"></label>
+   <label class="f">Email<input data-s="email" inputmode="email"></label>
+  </div>
+  <label class="f">Website / Instagram<input data-s="web" placeholder="zenform.studio"></label>
+  <label class="f">Bank details<textarea data-s="bank" rows="3" placeholder="Bank, A/c No, IFSC"></textarea></label>
+  <label class="f">Signature line<input data-s="sign" placeholder="For ZENFORM Studio"></label>
+ </div>
+ <div class="card">
+  <h2>Defaults</h2>
+  <div class="g2">
+   <label class="f">Brand colour<input data-s="color" type="color"></label>
+   <label class="f">Amount style<select data-s="cur"><option value="rs">Rs. 3,35,000/-</option><option value="sym">₹ 3,35,000</option></select></label>
+  </div>
+  <div class="g2">
+   <label class="f">Number prefix<input data-s="prefix" placeholder="Q-"></label>
+   <label class="f">Default format<select data-s="format" id="defFmt"></select></label>
+  </div>
+  <label class="f">Default payment terms<textarea data-s="payTerms" rows="2"></textarea></label>
+  <label class="f">Default notes<textarea data-s="notes" rows="3"></textarea></label>
+  <button id="saveS" class="acc" style="width:100%">Save settings</button>
+ </div>
+ <div class="card">
+  <h2>Account <span id="acPh"></span></h2>
+  <div class="g2"><label class="f">Old PIN<input id="pOld" type="password" inputmode="numeric" maxlength="6"></label><label class="f">New PIN<input id="pNew" type="password" inputmode="numeric" maxlength="6"></label></div>
+  <button id="pSave" style="width:100%;margin-bottom:10px">Change PIN</button>
+  <button id="bOut" class="ghost" style="width:100%">Log out</button>
+ </div>
+</section>
+</main>
+
+<div class="bar" id="ebar"><button id="bNew" class="ghost">New</button><button id="bSave" class="pri">Save</button><button id="bPrev" class="acc">Preview &amp; Share</button></div>
+
+<nav class="tabs">
+ <button data-v="editor" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Quotation</button>
+ <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Saved</button>
+ <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
+</nav>
+
+<div class="pv" id="pv" hidden>
+ <div class="pv-top"><button id="pvX" class="ghost">← Back</button><b id="pvT">Preview</b></div>
+ <div class="pv-f" id="pvF"></div>
+ <div class="pv-s"><div class="pv-w" id="pvW"></div></div>
+ <div class="pv-b"><button id="sPdf" class="acc">Share PDF</button><button id="sJpg" class="pri">Share image</button><a id="sWa" class="btn" target="_blank" rel="noopener">WhatsApp text</a><button id="sCopy">Copy text</button></div>
+</div>
+<div id="busy" hidden>Preparing…</div>
+<div id="toast"></div>
+<div id="rh"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl=v=>esc(v).replace(/\n/g,'<br>');
+const FM=[{id:'wave',n:'Wave',sw:'linear-gradient(120deg,#a8e6cf,#3aa8c9)'},{id:'classic',n:'Classic',sw:'repeating-linear-gradient(#fff 0 6px,#222 6px 7px)'},{id:'modern',n:'Modern',sw:'linear-gradient(90deg,var(--pri) 0 22%,#e8f4f5 22%)'},{id:'minimal',n:'Minimal',sw:'linear-gradient(#fff 0 70%,#1d1d1d 70% 74%,#fff 74%)'},{id:'bold',n:'Bold',sw:'linear-gradient(#14181f 0 60%,var(--acc) 60%)'}];
+const DS={name:'',tagline:'',fromLabel:'Consultant',address:'',phone:'',email:'',web:'',gstin:'',bank:'',sign:'',color:'#3aa8c9',cur:'rs',prefix:'Q-',format:'wave',payTerms:'',notes:'',logo:''};
+let S={...DS},Q=null,QS=[],dirty=false,uid=0,ME='';
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const newId=()=>'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function blank(){return{id:newId(),no:'',date:today(),validTill:'',client:'',phone:'',site:'',subject:'',status:'draft',mode:'amount',items:[{desc:'',amount:'',qty:'',unit:'',rate:'',inc:false}],disc:'',discType:'amt',gst:'0',round:false,showWords:true,payTerms:S.payTerms||'',notes:S.notes||'',showBank:false,format:S.format||'wave',createdAt:Date.now()}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
+const busy=on=>$('#busy').hidden=!on;
+
+/* ---------- money & words ---------- */
+const num=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite(n)?n:0};
+const inr=n=>{n=Math.round(num(n)*100)/100;const i=Number.isInteger(n);return n.toLocaleString('en-IN',{minimumFractionDigits:i?0:2,maximumFractionDigits:2})};
+const money=n=>S.cur==='sym'?'₹ '+inr(n):'Rs. '+inr(n)+'/-';
+const O=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],T=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+const w2=n=>n<20?O[n]:T[Math.floor(n/10)]+(n%10?' '+O[n%10]:'');
+const w3=n=>(n>=100?O[Math.floor(n/100)]+' Hundred'+(n%100?' ':''):'')+(n%100?w2(n%100):'');
+function wInt(n){if(!n)return 'Zero';const o=[];const cr=Math.floor(n/1e7);n%=1e7;const lk=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;if(cr)o.push(wInt(cr)+' Crore');if(lk)o.push(w2(lk)+' Lakh');if(th)o.push(w2(th)+' Thousand');if(n)o.push(w3(n));return o.join(' ')}
+function words(v){v=Math.round(num(v)*100)/100;const r=Math.floor(v),p=Math.round((v-r)*100);return 'Rupees '+wInt(r)+(p?' and '+w2(p)+' Paise':'')+' Only'}
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function dHtml(s){if(!s)return '';const[y,m,d]=s.split('-').map(Number);if(!y)return esc(s);const sf=(d%10==1&&d!=11)?'st':(d%10==2&&d!=12)?'nd':(d%10==3&&d!=13)?'rd':'th';return `${d}<sup>${sf}</sup> ${MON[m-1]} ${y}`}
+function dTxt(s){if(!s)return '';const[y,m,d]=s.split('-').map(Number);return y?`${d} ${MON[m-1].slice(0,3)} ${y}`:s}
+
+function groups(q){const g=[];let n=0;(q.items||[]).forEach(it=>{const has=String(it.desc||'').trim()||num(it.amount)||num(it.rate);if(!has)return;n++;const amt=q.mode==='qty'?num(it.qty)*num(it.rate):num(it.amount);const row={...it,n,amt};if(q.mode!=='qty'&&it.inc&&g.length){const L=g[g.length-1];L.rows.push(row);L.amt+=amt}else g.push({rows:[row],amt})});return g}
+function calc(q){const sub=groups(q).reduce((a,g)=>a+g.amt,0);const disc=q.discType==='pct'?sub*num(q.disc)/100:num(q.disc);const tx=Math.max(sub-disc,0);const gst=tx*num(q.gst)/100;let grand=tx+gst,ro=0;if(q.round){const r=Math.round(grand);ro=r-grand;grand=r}return{sub,disc,gst,ro,grand}}
+
+/* ---------- template pieces ---------- */
+const IC={mail:'<svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',web:'<svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#222"/></svg>',ph:'<svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>'};
+function hexRgb(h){const m=/^#?([\da-f]{6})$/i.exec(h||'');const n=parseInt(m?m[1]:'3aa8c9',16);return[n>>16&255,n>>8&255,n&255]}
+function table(q,t,cls){const G=groups(q),qm=q.mode==='qty',sp=qm?4:2;let h=`<table class="${cls||''}"><thead><tr><th class="c-n">${qm?'No.':''}</th><th class="c-d">DESCRIPTION</th>${qm?'<th class="c-q">QTY</th><th class="c-r">RATE</th>':''}<th class="c-a">${qm?'AMOUNT':'CHARGES'}</th></tr></thead><tbody>`;
+ G.forEach(g=>g.rows.forEach((r,i)=>{h+=`<tr><td class="c-n">${r.n}</td><td class="c-d">${nl(r.desc)}</td>${qm?`<td class="c-q">${esc(r.qty)} ${esc(r.unit)}</td><td class="c-r">${esc(inr(r.rate))}</td>`:''}${i===0?`<td class="c-a" rowspan="${g.rows.length}">${g.amt?esc(money(g.amt)):''}</td>`:''}</tr>`}));
+ if(!G.length)h+=`<tr><td class="c-n">1</td><td class="c-d">&nbsp;</td>${qm?'<td></td><td></td>':''}<td class="c-a"></td></tr>`;
+ const row=(l,v,k='')=>`<tr class="${k}"><td colspan="${sp}" class="f-l">${l}</td><td class="c-a">${v}</td></tr>`;let f='';
+ if(t.disc||t.gst||t.ro){f+=row('Sub Total',esc(money(t.sub)));if(t.disc)f+=row(q.discType==='pct'?`Discount (${esc(num(q.disc))}%)`:'Discount','- '+esc(money(t.disc)));if(t.gst)f+=row(`GST (${esc(num(q.gst))}%)`,esc(money(t.gst)));if(t.ro)f+=row('Round Off',(t.ro>0?'+ ':'- ')+esc(inr(Math.abs(t.ro))))}
+ return h+`</tbody><tfoot>${f}${row('TOTAL :',esc(money(t.grand)),'tot')}</tfoot></table>`}
+function after(q,t){let h='';if(q.showWords!==false)h+=`<p class="wd"><b>In words</b>: ${esc(words(t.grand))}</p>`;
+ if(String(q.payTerms||'').trim())h+=`<div class="blk"><h4>Payment Terms :</h4><p>${nl(q.payTerms)}</p></div>`;
+ if(String(q.notes||'').trim())h+=`<div class="blk"><h4>Terms &amp; Notes :</h4><p>${nl(q.notes)}</p></div>`;
+ if(q.showBank&&String(S.bank||'').trim())h+=`<div class="blk"><h4>Bank Details :</h4><p>${nl(S.bank)}</p></div>`;
+ h+=`<div class="sg">Date:<br>${esc(S.sign||('For '+(S.name||'')))}<div class="ln">Authorised Signature</div></div>`;return h}
+function contacts(){const s=S;return`<div class="ct">${s.email?`<span>${IC.mail}${esc(s.email)}</span>`:''}${s.web?`<span>${IC.web}${esc(s.web)}</span>`:''}${s.phone?`<span>${IC.ph}${esc(s.phone)}</span>`:''}</div>`}
+function clientLines(q){return`${q.phone?`<p>Mobile: ${esc(q.phone)}</p>`:''}${q.site?`<p>${nl(q.site)}</p>`:''}`}
+const logo=()=>S.logo&&/^data:image\//.test(S.logo)?`<img src="${S.logo}" alt="">`:'';
+const subj=q=>q.subject?`<p style="margin:0 0 10px"><b>Subject:</b> ${esc(q.subject)}</p>`:'';
+const valid=q=>q.validTill?`<p>Valid till: ${esc(dTxt(q.validTill))}</p>`:'';
+
+const svgUri=x=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);
+const TPL={
+wave(q,t,c){const id='g'+(++uid);return`<div class="pg t-wave" style="--tc:${c}">
+<img class="w-svg" alt="" src="${svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="794" height="470" viewBox="0 0 794 470"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="#a8e6cf"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><polygon points="0,0 768,0 794,26 794,290 0,440" fill="url(#a)"/></svg>`)}">
+<div class="w-head"><h1>QUOTATION</h1><p>DATE : ${dHtml(q.date)}</p>${q.no?`<p>No. : ${esc(q.no)}</p>`:''}
+<div class="w-two"><div><p><b>${esc(S.fromLabel||'From')} : ${esc(S.name)}</b></p><div class="w-addr">${nl(S.address)}${S.phone?'<br>'+esc(S.phone):''}${S.gstin?'<br>GSTIN: '+esc(S.gstin):''}</div></div>
+<div><p><b>Client name : ${esc(q.client)}</b></p>${q.site?`<p><b>Site:</b> ${nl(q.site)}</p>`:''}${q.phone?`<p><b>Mobile:</b> ${esc(q.phone)}</p>`:''}${valid(q)}</div></div>
+<div class="w-logo">${logo()||`<b>${esc(S.name)}</b>`}</div></div>
+<div class="body">${subj(q)}${table(q,t)}${after(q,t)}</div>
+<div class="w-foot">${contacts()}<img class="wf" alt="" src="${svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="794" height="110" viewBox="0 0 794 110"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#a8e6cf"/></linearGradient></defs><polygon points="0,100 794,8 794,110 0,110" fill="url(#b)"/></svg>`)}"></div></div>`},
+classic(q,t){return`<div class="pg t-classic"><div class="c-head">${logo()}<h2>${esc(S.name)}</h2>${S.tagline?`<p>${esc(S.tagline)}</p>`:''}<p>${esc(String(S.address||'').replace(/,?\s*\n+\s*/g,', '))}</p><p>${[S.phone,S.email,S.web].filter(Boolean).map(esc).join('  |  ')}</p></div>
+<h1>QUOTATION</h1><div class="c-info"><div><h4>To</h4><p><b>${esc(q.client)}</b></p>${clientLines(q)}</div><div><h4>Details</h4><p>Quotation No: <b>${esc(q.no)}</b></p><p>Date: ${esc(dTxt(q.date))}</p>${valid(q)}</div></div>
+<div class="body">${subj(q)}${table(q,t)}${after(q,t)}</div><div class="c-foot">${S.gstin?'GSTIN: '+esc(S.gstin)+'  ·  ':''}Thank you for your business</div></div>`},
+modern(q,t,c){const[r,g,b]=hexRgb(c);return`<div class="pg t-modern" style="--tc:${c};--tl:rgba(${r},${g},${b},.09)"><div class="m-bar"></div>
+<div class="m-head"><div class="m-biz">${logo()}<div><h2>${esc(S.name)}</h2>${S.tagline?`<p>${esc(S.tagline)}</p>`:''}<p>${nl(S.address)}</p></div></div><div class="m-q"><h1>Quotation</h1><p>No. ${esc(q.no)}</p><p>${esc(dTxt(q.date))}</p>${valid(q)}</div></div>
+<div class="m-cl"><div><h4>Quotation for</h4><p><b>${esc(q.client)}</b></p>${clientLines(q)}</div><div><h4>From</h4><p><b>${esc(S.name)}</b></p>${S.phone?`<p>${esc(S.phone)}</p>`:''}${S.email?`<p>${esc(S.email)}</p>`:''}${S.gstin?`<p>GSTIN: ${esc(S.gstin)}</p>`:''}</div></div>
+<div class="body">${subj(q)}${table(q,t)}${after(q,t)}</div><div class="m-foot">${contacts()}</div></div>`},
+minimal(q,t){return`<div class="pg t-minimal"><div class="n-head"><div><h2>${esc(S.name)}</h2><p class="n-sub">${esc(S.tagline||'')}</p></div>${logo()}</div>
+<h1>Quotation</h1><div class="n-meta"><div>Number<b>${esc(q.no)}</b></div><div>Date<b>${esc(dTxt(q.date))}</b></div><div>Prepared for<b>${esc(q.client)}</b>${q.phone?esc(q.phone):''}${q.site?'<br>'+nl(q.site):''}</div>${q.validTill?`<div>Valid till<b>${esc(dTxt(q.validTill))}</b></div>`:''}</div>
+<div class="body">${subj(q)}${table(q,t)}${after(q,t)}</div><div class="n-foot">${contacts()}<p style="margin-top:6px;font-size:11.5px">${esc(String(S.address||'').replace(/,?\s*\n+\s*/g,', '))}${S.gstin?' · GSTIN '+esc(S.gstin):''}</p></div></div>`},
+bold(q,t,c){return`<div class="pg t-bold" style="--tc:${c}"><div class="b-top"><div><h1>QUOTATION</h1><h2>${esc(S.name)}</h2><p>${nl(S.address)}</p>${S.gstin?`<p>GSTIN: ${esc(S.gstin)}</p>`:''}</div>${logo()?`<div class="b-lg">${logo()}</div>`:''}</div>
+<div class="b-strip"><div><h4>Client</h4><b>${esc(q.client)}</b>${q.phone?`<br>${esc(q.phone)}`:''}${q.site?`<br>${nl(q.site)}`:''}</div><div><h4>Quotation No</h4><b>${esc(q.no)}</b></div><div><h4>Date</h4><b>${esc(dTxt(q.date))}</b>${q.validTill?`<br>Valid till ${esc(dTxt(q.validTill))}`:''}</div></div>
+<div class="body">${subj(q)}${table(q,t)}${after(q,t)}</div><div class="b-foot">${contacts().replace(/stroke="#222"/g,'stroke="#e5e7eb"').replace(/fill="#222"/g,'fill="#e5e7eb"')}</div></div>`}};
+function page(q,f){const c=/^#[\da-f]{6}$/i.test(S.color)?S.color:'#3aa8c9';return (TPL[f||q.format]||TPL.wave)(q,calc(q),c)}
+
+/* ---------- storage ---------- */
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const UK=k=>'qm_'+ME+'_'+k;
+const API=(window.QAPI||'https://broker-sender.onrender.com')+'/qapi';
+let TOK=LS.get('qm_tok','');
+async function api(method,path,body,timeout=70000){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),timeout);
+ try{const r=await fetch(API+path,{method,headers:{'Content-Type':'application/json',...(TOK?{Authorization:'Bearer '+TOK}:{})},body:body?JSON.stringify(body):undefined,signal:ac.signal});
+  let j={};try{j=await r.json()}catch{}
+  if(r.status===401&&j.error==='login'){logout(true);throw Object.assign(new Error('login'),{code:'login'})}
+  if(!r.ok)throw Object.assign(new Error(j.error||'Server error'),{code:'server',msg:j.error});return j}
+ catch(e){if(e.name==='AbortError')throw Object.assign(new Error('timeout'),{code:'net'});if(e.code)throw e;throw Object.assign(new Error('net'),{code:'net'})}finally{clearTimeout(t)}}
+function setState(t){$('#dbState').textContent=t}
+async function saveQuote(silent){if(!Q.no)Q.no=nextNo();const rec=JSON.parse(JSON.stringify({...Q,updatedAt:Date.now()}));
+ try{await api('PUT','/quotes/'+encodeURIComponent(Q.id),{quote:rec});QS=[rec,...QS.filter(x=>x.id!==Q.id)];LS.set(UK('quotes'),QS);renderList();setState('☁︎ Saved online');
+  dirty=false;LS.set(UK('draft'),null);fill();if(!silent)toast('Saved ✓ '+Q.no);return true}catch(e){if(e.code!=='login')toast(e.code==='net'?'No internet. Not saved, try again':(e.msg||'Could not save, try again'));return false}}
+function nextNo(){const p=S.prefix??'Q-';let mx=0;QS.forEach(x=>{const m=String(x.no||'').match(/(\d+)\s*$/);if(m&&String(x.no).startsWith(p))mx=Math.max(mx,+m[1])});return p+String(mx+1).padStart(3,'0')}
+async function saveSettings(){try{await api('PUT','/settings',{settings:{...S}});LS.set(UK('settings'),S);applyS();toast('Settings saved ✓')}catch(e){if(e.code!=='login')toast(e.code==='net'?'No internet. Settings not saved':(e.msg||'Settings not saved'))}}
+
+/* ---------- editor ---------- */
+function fill(){$$('[data-k]').forEach(el=>{const v=Q[el.dataset.k];if(el.type==='checkbox')el.checked=v!==false&&!!v;else el.value=v??''});$('[data-k=showWords]').checked=Q.showWords!==false;renderItems();renderFmts();totals()}
+function renderItems(){const qm=Q.mode==='qty';$$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===Q.mode));
+ $('#items').innerHTML=Q.items.map((it,i)=>`<div class="it" data-i="${i}"><div class="it-h"><b>Item ${i+1}</b><button data-a="up" aria-label="Up">↑</button><button data-a="dn" aria-label="Down">↓</button><button data-a="del" aria-label="Remove">✕</button></div>
+<textarea data-f="desc" rows="2" placeholder="Description, e.g. Interior design">${esc(it.desc)}</textarea>
+${qm?`<div class="g3" style="margin-top:8px"><input data-f="qty" inputmode="decimal" placeholder="Qty" value="${esc(it.qty)}"><input data-f="unit" placeholder="Unit" value="${esc(it.unit)}"><input data-f="rate" inputmode="decimal" placeholder="Rate ₹" value="${esc(it.rate)}"></div><div class="amt" data-amt>= ${esc(money(num(it.qty)*num(it.rate)))}</div>`
+:`<input data-f="amount" inputmode="decimal" placeholder="Amount ₹ (can be blank)" value="${esc(it.amount)}" style="margin-top:8px">${i?`<label class="chk"><input type="checkbox" data-f="inc" ${it.inc?'checked':''}> Include in the item above (one combined amount)</label>`:''}`}</div>`).join('')}
+function renderFmts(){$('#fmts').innerHTML=FM.map(f=>`<button class="fm ${Q.format===f.id?'on':''}" data-f="${f.id}"><i style="background:${f.sw}"></i>${f.n}</button>`).join('')}
+function totals(){const t=calc(Q);let h=`<span>Sub total</span><span>${esc(money(t.sub))}</span>`;if(t.disc)h+=`<span>Discount</span><span>- ${esc(money(t.disc))}</span>`;if(t.gst)h+=`<span>GST ${esc(num(Q.gst))}%</span><span>${esc(money(t.gst))}</span>`;if(t.ro)h+=`<span>Round off</span><span>${esc(inr(t.ro))}</span>`;h+=`<b>Total</b><b class="big">${esc(money(t.grand))}</b>`;$('#sum').innerHTML=h;$('#words').textContent=words(t.grand)}
+let dt;function touch(){dirty=true;clearTimeout(dt);dt=setTimeout(()=>LS.set(UK('draft'),Q),400)}
+$('#v-editor').addEventListener('input',e=>{const el=e.target;if(el.dataset.k){const k=el.dataset.k;Q[k]=el.type==='checkbox'?el.checked:el.value;totals();touch();return}
+ const box=el.closest('.it');if(box&&el.dataset.f){const it=Q.items[+box.dataset.i];it[el.dataset.f]=el.type==='checkbox'?el.checked:el.value;const a=box.querySelector('[data-amt]');if(a)a.textContent='= '+money(num(it.qty)*num(it.rate));totals();touch()}});
+$('#v-editor').addEventListener('change',e=>{if(e.target.matches('select,input[type=checkbox],input[type=date]'))e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+$('#items').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.closest('.it').dataset.i,a=b.dataset.a,I=Q.items;
+ if(a==='del'){if(I.length===1)I[0]={desc:'',amount:'',qty:'',unit:'',rate:'',inc:false};else I.splice(i,1)}else{const j=a==='up'?i-1:i+1;if(j<0||j>=I.length)return;[I[i],I[j]]=[I[j],I[i]]}
+ if(I[0])I[0].inc=false;renderItems();totals();touch()});
+$('#addItem').onclick=()=>{Q.items.push({desc:'',amount:'',qty:'',unit:'',rate:'',inc:false});renderItems();touch();const l=$$('#items textarea');l[l.length-1].focus()};
+$('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;Q.mode=b.dataset.m;renderItems();totals();touch()};
+$('#fmts').onclick=e=>{const b=e.target.closest('button');if(!b)return;Q.format=b.dataset.f;renderFmts();touch()};
+let newArm=0;$('#bNew').onclick=()=>{if(dirty&&Date.now()-newArm>3000){newArm=Date.now();toast('Not saved yet. Tap "New" again to clear the form');return}Q=blank();dirty=false;LS.set(UK('draft'),null);fill();scrollTo(0,0)};
+$('#bSave').onclick=()=>saveQuote();
+
+/* ---------- preview & share ---------- */
+function fitPreview(){const w=$('#pvW'),pg=w.firstElementChild;if(!pg)return;const W=Math.min(w.parentElement.clientWidth-24,794);const k=W/794;pg.style.transform=`scale(${k})`;w.style.width=W+'px';w.style.height=pg.offsetHeight*k+'px'}
+function showPreview(){$('#pvF').innerHTML=FM.map(f=>`<button data-f="${f.id}" class="${Q.format===f.id?'on':''}">${f.n}</button>`).join('');$('#pvW').innerHTML=page(Q);$('#pvT').textContent=(Q.no||'New quotation')+(Q.client?' · '+Q.client:'');
+ const msg=waText();const ph=String(Q.phone||'').replace(/\D/g,'');const p=ph.length===10?'91'+ph:ph;$('#sWa').href='https://wa.me/'+(p||'')+'?text='+encodeURIComponent(msg);$('#pv').hidden=false;requestAnimationFrame(fitPreview);document.fonts&&document.fonts.ready.then(fitPreview)}
+function waText(){const t=calc(Q);return `Quotation ${Q.no||''}\nDate: ${dTxt(Q.date)}\nClient: ${Q.client||''}\n`+groups(Q).map(g=>g.rows.map(r=>'• '+String(r.desc||'').replace(/\n/g,' ')).join('\n')+(g.amt?'  — '+money(g.amt):'')).join('\n')+`\n\nTOTAL: ${money(t.grand)}\n${Q.payTerms?'Payment: '+Q.payTerms+'\n':''}\n${S.name||''}${S.phone?'\n'+S.phone:''}`}
+$('#bPrev').onclick=async()=>{if(!Q.no)Q.no=nextNo();showPreview()};
+$('#pvX').onclick=()=>{$('#pv').hidden=true;fill()};
+$('#pvF').onclick=e=>{const b=e.target.closest('button');if(!b)return;Q.format=b.dataset.f;touch();showPreview()};
+addEventListener('resize',()=>{if(!$('#pv').hidden)fitPreview()});
+const libs={};function load(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];no(new Error('lib'))};document.head.appendChild(s)}))}
+const H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+async function shot(){const rh=$('#rh');rh.innerHTML=page(Q);try{await document.fonts.ready}catch{}await Promise.all([...rh.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));await load(H2C);const c0=await html2canvas(rh.firstElementChild,{scale:2,backgroundColor:'#ffffff',logging:false,width:794,windowWidth:794});rh.innerHTML='';const c=document.createElement('canvas');c.width=c0.width;c.height=c0.height;const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.drawImage(c0,0,0);return c}
+const fname=ext=>('Quotation_'+(Q.no||'')+'_'+(Q.client||'')).replace(/[^\w઀-૿-]+/g,'_').replace(/_+/g,'_').replace(/_$/,'')+'.'+ext;
+let SF=null;
+function canShare(f){try{return !!(navigator.canShare&&navigator.canShare({files:[f]}))}catch{return false}}
+function download(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}
+async function shareFile(f){try{await navigator.share({files:[f],title:f.name});return 'ok'}catch(e){return e&&e.name==='AbortError'?'cancel':'fail'}}
+async function deliver(name,blob){const f=new File([blob],name,{type:blob.type});SF=f;
+ if(canShare(f)){const r=await shareFile(f);if(r!=='fail')return}
+ $('#shN').textContent=name;$('#shGo').hidden=!canShare(f);$('#sheet').hidden=false}
+$('#shGo').onclick=async()=>{if(!SF)return;const r=await shareFile(SF);if(r==='ok')$('#sheet').hidden=true;else if(r==='fail')toast('Could not share. Tap "Save to phone"')};
+$('#shDl').onclick=()=>{if(SF){download(SF);toast('Saved. Look in Files / Downloads')}};
+$('#shX').onclick=()=>{$('#sheet').hidden=true};
+async function exportAs(kind){busy(true);try{await saveQuote(true);const c=await shot();let blob;
+ if(kind==='pdf'){await load(JSPDF);const pdf=new window.jspdf.jsPDF({unit:'pt',format:'a4',compress:true});const pw=595.28,ph=841.89,per=c.width*ph/pw;let y=0,first=true;while(c.height-y>4){const h=Math.min(per,c.height-y);const part=document.createElement('canvas');part.width=c.width;part.height=Math.ceil(h);{const px=part.getContext('2d');px.fillStyle='#ffffff';px.fillRect(0,0,part.width,part.height);px.drawImage(c,0,y,c.width,h,0,0,c.width,h)}if(!first)pdf.addPage();pdf.addImage(part.toDataURL('image/jpeg',.92),'JPEG',0,0,pw,h*pw/c.width);first=false;y+=per}blob=pdf.output('blob')}
+ else blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
+ busy(false);await deliver(fname(kind==='pdf'?'pdf':'jpg'),blob)}catch(e){busy(false);toast('Could not create the file. Check internet and try again')}}
+$('#sPdf').onclick=()=>exportAs('pdf');$('#sJpg').onclick=()=>exportAs('jpg');
+$('#sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(waText());toast('Text copied')}catch{toast('Could not copy')}};
+$('#sWa').addEventListener('click',()=>{saveQuote(true)});
+
+/* ---------- list ---------- */
+const STN={draft:['Draft',''],sent:['Sent','s1'],won:['Accepted','s2']};
+function renderList(){const s=$('#q').value.trim().toLowerCase();const L=QS.filter(x=>!s||[x.client,x.no,x.phone,x.site].join(' ').toLowerCase().includes(s));
+ $('#list').innerHTML=L.length?L.map(x=>{const st=STN[x.status]||STN.draft;return`<div class="qi" data-id="${esc(x.id)}"><div class="m" data-a="open"><b>${esc(x.client||'(no name)')}<span class="st ${st[1]}">${st[0]}</span></b><small>${esc(x.no)} · ${esc(dTxt(x.date))}</small></div><div><div class="r">${esc(money(calc(x).grand))}</div><div class="act"><button data-a="dup">Copy</button><button data-a="del">Delete</button></div></div></div>`}).join(''):`<div class="empty">${QS.length?'Nothing found':'No quotations saved yet.<br>Make one in the Quotation tab and tap "Save".'}</div>`}
+$('#q').oninput=renderList;
+$('#list').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.qi').dataset.id,x=QS.find(z=>z.id===id);if(!x)return;
+ if(b.dataset.a==='open'){Q=JSON.parse(JSON.stringify(x));dirty=false;fill();go('editor');scrollTo(0,0)}
+ else if(b.dataset.a==='dup'){Q={...JSON.parse(JSON.stringify(x)),id:newId(),no:'',date:today(),status:'draft',createdAt:Date.now()};Q.no=nextNo();dirty=true;fill();go('editor');scrollTo(0,0);toast('Copied as '+Q.no+' (tap Save)')}
+ else if(b.dataset.a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sure? Delete';b.style.background='#d33';b.style.color='#fff';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Delete';b.style.background='';b.style.color=''}},3500);return}
+  try{await api('DELETE','/quotes/'+encodeURIComponent(id));QS=QS.filter(z=>z.id!==id);LS.set(UK('quotes'),QS);renderList();toast('Deleted')}catch(e){if(e.code!=='login')toast(e.code==='net'?'No internet. Not deleted':'Could not delete')}}};
+
+/* ---------- settings ---------- */
+function applyS(){$('#appName').textContent=S.name?S.name+' · Quotations':'Quotation Maker';$$('[data-s]').forEach(el=>el.value=S[el.dataset.s]??'');const im=$('#logoImg');im.hidden=!S.logo;if(S.logo)im.src=S.logo;$('#logoDel').hidden=!S.logo}
+$('#defFmt').innerHTML=FM.map(f=>`<option value="${f.id}">${f.n}</option>`).join('');
+$('#v-settings').addEventListener('input',e=>{const k=e.target.dataset.s;if(k)S[k]=e.target.value});
+$('#v-settings').addEventListener('change',e=>{const k=e.target.dataset.s;if(k)S[k]=e.target.value});
+$('#saveS').onclick=saveSettings;
+$('#logoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const m=360,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);let d=c.toDataURL('image/png');if(d.length>170000){const x=c.getContext('2d');x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.85)}S.logo=d;applyS();URL.revokeObjectURL(img.src);toast('Logo added. Tap "Save settings"')};img.onerror=()=>toast('Could not open this image');img.src=URL.createObjectURL(f)};
+$('#logoDel').onclick=()=>{S.logo='';applyS()};
+
+/* ---------- nav ---------- */
+function go(v){['editor','list','settings'].forEach(n=>$('#v-'+n).hidden=n!==v);$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#ebar').hidden=v!=='editor';if(v==='list')renderList()}
+$('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+
+/* ---------- login ---------- */
+let NEWAC=false;
+function lgMode(n){NEWAC=n;$('#lgT').textContent=n?'Create account':'Log in';$('#lgGo').textContent=n?'Create account':'Log in';$('#lgNameW').hidden=!n;$('#lgPin2W').hidden=!n;$('#lgSwT').textContent=n?'Already have an account?':'New here?';$('#lgSw').textContent=n?'Log in':'Create account';$('#lgPin').autocomplete=n?'new-password':'current-password';$('#lgErr').textContent=''}
+$('#lgSw').onclick=()=>lgMode(!NEWAC);
+function showLogin(){$('#login').hidden=false;api('GET','/ping',null,70000).then(j=>{$('#lgInvW').hidden=!j.invite}).catch(()=>{})}
+$('#lgGo').onclick=async()=>{const e=$('#lgErr');const phone=$('#lgPhone').value.replace(/\D/g,'').replace(/^(91|0)(?=\d{10}$)/,''),pin=$('#lgPin').value.trim();
+ if(!/^\d{10}$/.test(phone)){e.textContent='Enter your 10 digit mobile number';return}
+ if(!/^\d{4,6}$/.test(pin)){e.textContent='PIN must be 4 to 6 digits';return}
+ if(NEWAC&&pin!==$('#lgPin2').value.trim()){e.textContent='The two PINs are not the same';return}
+ const b=$('#lgGo');b.disabled=true;const old=b.textContent;b.textContent='Please wait…';e.textContent='';const slow=setTimeout(()=>{e.textContent='Server is waking up, this can take up to a minute the first time…'},6000);
+ try{const j=await api('POST',NEWAC?'/signup':'/login',NEWAC?{phone,pin,name:$('#lgName').value.trim(),invite:$('#lgInv').value.trim()}:{phone,pin});
+  TOK=j.token;LS.set('qm_tok',TOK);LS.set('qm_me',phone);$('#lgPin').value='';$('#lgPin2').value='';$('#login').hidden=true;start(phone)}
+ catch(x){e.textContent=x.code==='net'?'No internet or server not reachable. Try again.':(x.msg||'Something went wrong, try again')}
+ finally{clearTimeout(slow);b.disabled=false;b.textContent=old}};
+$('#lgPin').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!NEWAC)$('#lgGo').click()});
+function logout(expired){const t=TOK;TOK='';LS.set('qm_tok','');if(t&&!expired)fetch(API+'/logout',{method:'POST',headers:{Authorization:'Bearer '+t}}).catch(()=>{});ME='';S={...DS};QS=[];applyS();renderList();lgMode(false);showLogin();if(expired)$('#lgErr').textContent='Please log in again'}
+$('#bOut').onclick=()=>{if(dirty&&!confirm('This quotation is not saved. Log out anyway?'))return;logout(false)};
+$('#pSave').onclick=async()=>{const o=$('#pOld').value.trim(),n=$('#pNew').value.trim();if(!/^\d{4,6}$/.test(n)){toast('New PIN must be 4 to 6 digits');return}
+ try{const j=await api('POST','/pin',{old:o,pin:n});TOK=j.token;LS.set('qm_tok',TOK);$('#pOld').value='';$('#pNew').value='';toast('PIN changed ✓')}catch(e){if(e.code!=='login')toast(e.msg||'Could not change PIN')}};
+
+/* ---------- start ---------- */
+async function start(phone){ME=phone;$('#acPh').textContent=phone;
+ S={...DS,...LS.get(UK('settings'),{})};applyS();QS=LS.get(UK('quotes'),[]);
+ const dr=LS.get(UK('draft'),null);Q=dr&&dr.id?{...blank(),...dr}:blank();dirty=!!(dr&&dr.id);fill();renderList();go('editor');
+ setState('Connecting…');const slow=setTimeout(()=>setState('Waking server…'),5000);
+ try{const d=await api('GET','/data');if(ME!==phone)return;S={...DS,...(d.settings||{})};LS.set(UK('settings'),S);applyS();QS=d.quotes||[];LS.set(UK('quotes'),QS);renderList();
+  if(!dirty){Q.payTerms=S.payTerms||'';Q.notes=S.notes||'';Q.format=S.format||'wave';fill()}setState('☁︎ Online');$('#warn').hidden=true}
+ catch(e){if(e.code==='login')return;setState('Offline');const w=$('#warn');w.hidden=false;w.textContent='Could not reach the server. You can still make a quotation; tap Save again when the internet is back.'}
+ finally{clearTimeout(slow)}}
+S={...DS};applyS();
+if(TOK&&LS.get('qm_me',''))start(LS.get('qm_me',''));else{Q=blank();fill();showLogin()}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
