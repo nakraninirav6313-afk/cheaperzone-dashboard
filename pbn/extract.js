@@ -270,7 +270,68 @@
     return res;
   }
 
-  const api = { extract, guessCategory, norm, CATEGORIES: CATS.map((c) => c[0]) };
+  // ---------- speech clean-up ----------
+  // Android Chrome sends each result again, longer each time ("મારું", "મારું નામ", "મારું નામ નીરવ").
+  const key = (x) => norm(x).toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim();
+  function mergeParts(parts) {
+    const out = [];
+    for (let t of parts) {
+      t = norm(t); if (!t) continue;
+      const k = key(t), last = out.length ? key(out[out.length - 1]) : '';
+      if (last && k.startsWith(last)) out[out.length - 1] = t;      // longer version of the last one
+      else if (last && last.startsWith(k)) continue;                  // shorter repeat
+      else if (out.some((o) => key(o) === k)) continue;               // exact repeat
+      else out.push(t);
+    }
+    return out.reduce((a, b) => joinOverlap(a, b), '');
+  }
+  // Join two pieces, dropping the words the second repeats from the end of the first.
+  function joinOverlap(a, b) {
+    a = norm(a); b = norm(b);
+    if (!a) return b; if (!b) return a;
+    const ka = key(a), kb = key(b);
+    if (kb.startsWith(ka)) return b;
+    if (ka.endsWith(kb) || ka.includes(kb)) return a;
+    const wa = a.split(' '), wb = b.split(' ');
+    for (let n = Math.min(wa.length, wb.length); n > 0; n--) {
+      if (key(wa.slice(-n).join(' ')) === key(wb.slice(0, n).join(' '))) return wa.concat(wb.slice(n)).join(' ');
+    }
+    return a + ' ' + b;
+  }
+  // "મારું મારું મારું નામ મારું નામ" -> "મારું નામ"
+  function collapseRepeats(text) {
+    let w = norm(text).split(' ').filter(Boolean), changed = true;
+    w = w.filter((x, i) => !(i >= 1 && key(x) === key(w[i - 1]) && (key(w[i + 1] || '') === key(x) || key(w[i - 2] || '') === key(x))));
+    while (changed) {
+      changed = false;
+      for (let n = Math.min(12, Math.floor(w.length / 2)); n >= 1; n--) {
+        for (let i = 0; i + 2 * n <= w.length; i++) {
+          if (/[,.;!?।]$/.test(w[i + n - 1])) continue;                 // a comma between them: said on purpose
+          if (n === 1 && key(w[i + 2] || '') !== key(w[i])) continue;      // one word twice can be real ("વિશાલ વિશાલ ફેશન")
+          if (key(w.slice(i, i + n).join(' ')) === key(w.slice(i + n, i + 2 * n).join(' '))) { w.splice(i + n, n); changed = true; i--; }
+        }
+      }
+    }
+    return w.join(' ');
+  }
+  // Drop a piece that only repeats the start of a later, longer piece.
+  function cleanSpeech(text) {
+    let t = collapseRepeats(text);
+    t = t.split(' ').filter((w, i, a) => !(i + 1 < a.length && Array.from(key(w)).length >= 4 && !/[,.;!?।]$/.test(w) && key(a[i + 1]).startsWith(key(w)) && key(a[i + 1]) !== key(w))).join(' ');
+    const w = t.split(' ');
+    for (let n = Math.floor(w.length / 2); n >= 2; n--) {
+      for (let i = 0; i + n <= w.length; i++) {
+        const k = key(w.slice(i, i + n).join(' '));
+        const rest = key(w.slice(i + n).join(' '));
+        const nxt = w.slice(i + n, i + 2 * n).map(key), cur = w.slice(i, i + n).map(key);
+        const grows = nxt.length === n && cur.every((c, j) => (j < n - 1 ? nxt[j] === c : nxt[j].startsWith(c)));
+        if (rest.startsWith(k + ' ') || rest === k || grows) { w.splice(i, n); return cleanSpeech(w.join(' ')); }
+      }
+    }
+    return t;
+  }
+
+  const api = { extract, guessCategory, norm, mergeParts, joinOverlap, collapseRepeats, cleanSpeech, CATEGORIES: CATS.map((c) => c[0]) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PBNExtract = api;
 })(typeof window !== 'undefined' ? window : globalThis);

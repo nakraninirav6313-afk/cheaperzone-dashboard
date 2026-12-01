@@ -251,7 +251,7 @@ $$('#modes .chip').forEach((c) => c.onclick = () => { if (rec.on) return; S.mode
 const rec = { on: false, t0: 0, tick: null, sr: null, committed: '', sessFinal: '', sessInterim: '', media: null, chunks: [], stream: null, wake: null, audioBlob: null };
 
 function paintLive() {
-  const txt = (rec.committed + ' ' + rec.sessFinal).trim();
+  const txt = PBNExtract.collapseRepeats(PBNExtract.joinOverlap(rec.committed, rec.sessFinal));
   $('#live').innerHTML = (txt || rec.sessInterim) ? esc(txt) + (rec.sessInterim ? ' <i>' + esc(rec.sessInterim) + '</i>' : '') : '<i>સાંભળી રહ્યું છે…</i>';
 }
 function setTimer() { const s = Math.floor((Date.now() - rec.t0) / 1000); $('#timer').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
@@ -261,9 +261,10 @@ function startSR() {
   const r = new SR();
   r.lang = S.lang; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
   r.onresult = (e) => {
-    let fin = '', inter = '';
-    for (let i = 0; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript + ' '; else inter += x[0].transcript; }
-    rec.sessFinal = fin.trim(); rec.sessInterim = inter.trim(); paintLive();
+    // Android Chrome repeats each result, longer each time: keep only the newest version of each piece.
+    const all = [];
+    for (let i = 0; i < e.results.length; i++) all.push(e.results[i][0].transcript);
+    rec.sessFinal = PBNExtract.mergeParts(all); rec.sessInterim = ''; paintLive();
   };
   r.onerror = (e) => {
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { toast('માઇકની પરવાનગી આપો (સેટિંગમાં જઈ Safari/Chrome ને માઇક Allow કરો)', 5000); stopRec(); }
@@ -271,7 +272,7 @@ function startSR() {
     else if (e.error === 'language-not-supported') { toast('આ ફોનમાં આ ભાષા નથી. હિન્દી અથવા English પસંદ કરો', 5000); stopRec(); }
   };
   r.onend = () => {
-    rec.committed = (rec.committed + ' ' + (rec.sessFinal || rec.sessInterim)).trim();
+    rec.committed = PBNExtract.joinOverlap(rec.committed, PBNExtract.joinOverlap(rec.sessFinal, rec.sessInterim));
     rec.sessFinal = rec.sessInterim = '';
     if (rec.on) setTimeout(() => { if (rec.on) { try { startSR(); } catch { setTimeout(() => rec.on && startSR(), 400); } } }, 150);
     else finishLive();
@@ -313,8 +314,8 @@ $('#mic').onclick = () => (rec.on ? stopRec() : startRec());
 
 function finishLive() {
   rec.sr = null;
-  const text = rec.committed.trim();
-  paintLive();
+  const text = PBNExtract.cleanSpeech(rec.committed);
+  $('#live').textContent = text || 'કંઈ સંભળાયું નહીં';
   openForm({ transcript: text, lang: S.lang, ...PBNExtract.extract(text) }, 'ફોનના અવાજ-ઓળખથી');
   if (!text) toast('કંઈ સંભળાયું નહીં. ફોન માઇક/સ્પીકર પાસે રાખી ફરી ટ્રાય કરો, અથવા જાતે લખો', 4500);
 }
