@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
-# Broker Message server setup - AWS Lightsail (Ubuntu 22.04 / 24.04)
+# Broker Message server setup - Hostinger VPS / AWS Lightsail (Ubuntu 22.04 / 24.04)
 # Chalavo:  curl -fsSL https://nakraninirav6313-afk.github.io/cheaperzone-dashboard/setup/broker.sh -o broker.sh && sudo bash broker.sh
 # Domain sathe:  sudo bash broker.sh api.holidaywholesale.in
 set -euo pipefail
+[ "$(id -u)" -eq 0 ] || { echo "Aa command 'sudo bash broker.sh' thi chalavo."; exit 1; }
 
 REPO="git@github.com:nakraninirav6313-afk/broker-sender.git"
-APP_USER="${SUDO_USER:-ubuntu}"
+APP_USER="${SUDO_USER:-root}"
+# Hostinger jeva server ma root thi login thay: tyare alag 'broker' user banavi tema chalavvu
+if [ "$APP_USER" = "root" ]; then
+  APP_USER="broker"
+  id "$APP_USER" >/dev/null 2>&1 || useradd -m -s /bin/bash "$APP_USER"
+fi
 APP_HOME="$(getent passwd "$APP_USER" | cut -d: -f6)"
 APP_DIR="$APP_HOME/broker-sender"
 DOMAIN="${1:-}"
@@ -14,8 +20,6 @@ say()  { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
 warn() { printf '\n\033[1;33m!!  %s\033[0m\n' "$*"; }
 asme() { sudo -u "$APP_USER" -H "$@"; }
 
-[ "$(id -u)" -eq 0 ] || { echo "Aa command 'sudo bash broker.sh' thi chalavo."; exit 1; }
-[ "$APP_USER" != "root" ] || { echo "Normal user (ubuntu) thi 'sudo bash broker.sh' chalavo."; exit 1; }
 
 if [ -z "$DOMAIN" ] && [ -t 0 ]; then
   echo
