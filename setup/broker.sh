@@ -172,8 +172,13 @@ systemctl restart broker-sender
 
 say "7/7 Web address (Caddy)"
 if [ -n "$DOMAIN" ]; then
+  # Domain par HTTPS (quotation app mate), ane IP thi http pan chalu rahe
   cat > /etc/caddy/Caddyfile <<CAD
 $DOMAIN {
+	encode gzip
+	reverse_proxy 127.0.0.1:3000
+}
+:80 {
 	encode gzip
 	reverse_proxy 127.0.0.1:3000
 }
