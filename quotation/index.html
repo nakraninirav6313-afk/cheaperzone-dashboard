@@ -440,7 +440,7 @@ function page(q,f){const c=/^#[\da-f]{6}$/i.test(S.color)?S.color:'#3aa8c9';retu
 /* ---------- storage ---------- */
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const UK=k=>'qm_'+ME+'_'+k;
-const API=(window.QAPI||'https://broker-sender.onrender.com')+'/qapi';
+const API=(window.QAPI||'https://srv2287739.hstgr.cloud')+'/qapi';
 let TOK=LS.get('qm_tok','');
 async function api(method,path,body,timeout=70000){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),timeout);
  try{const r=await fetch(API+path,{method,headers:{'Content-Type':'application/json',...(TOK?{Authorization:'Bearer '+TOK}:{})},body:body?JSON.stringify(body):undefined,signal:ac.signal});
